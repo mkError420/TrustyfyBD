@@ -9,6 +9,7 @@ require_once $bootstrap;
 
 function admin_header(string $title): void
 {
+    header('Content-Type: text/html; charset=UTF-8');
     $isLoggedIn = !empty($_SESSION['admin_id']);
     $currentScript = basename((string)($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
     ?><!doctype html>

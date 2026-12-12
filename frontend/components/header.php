@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/html; charset=UTF-8');
 $settings = site_settings();
 $pageTitle = $pageTitle ?? $settings['brand_name'];
 $pageDescription = $pageDescription ?? $settings['seo_description'];

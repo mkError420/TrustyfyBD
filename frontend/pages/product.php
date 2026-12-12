@@ -9,6 +9,9 @@ if (!$product) {
     require dirname(__DIR__) . '/components/footer.php';
     exit;
 }
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 $pageTitle = $product['name'];
 $pageDescription = $product['short_description'];
 $reviewNotice = $_SESSION['product_review_notice'] ?? '';
@@ -218,7 +221,7 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
             </article>
           <?php endforeach; ?>
         <?php else: ?>
-          <div class="review-empty"><h3>No reviews yet</h3><p>Be the first to share what you think about this find.</p></div>
+          <div class="review-empty"><h3>No published reviews yet</h3><p>New reviews appear here after they are approved. Be the first to share what you think about this find.</p></div>
         <?php endif; ?>
       </div>
       <form class="review-form" method="post" action="<?= e(app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews')) ?>">

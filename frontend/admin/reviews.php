@@ -18,6 +18,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($action === 'approve') {
             db()->prepare("UPDATE product_reviews SET status='approved' WHERE id=?")->execute([$reviewId]);
+            $verifyApproval = db()->prepare('SELECT status FROM product_reviews WHERE id=?');
+            $verifyApproval->execute([$reviewId]);
+            if ($verifyApproval->fetchColumn() !== 'approved') {
+                throw new RuntimeException('The review approval could not be verified. Please refresh and try again.');
+            }
             $_SESSION['admin_notice'] = 'Review approved and published.';
         } elseif ($action === 'hide') {
             db()->prepare("UPDATE product_reviews SET status='pending' WHERE id=?")->execute([$reviewId]);

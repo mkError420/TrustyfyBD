@@ -29,8 +29,8 @@
   --radius-lg: 8px;
   --shadow: 0 16px 40px rgba(37, 43, 36, 0.09);
   --shadow-gold: 0 8px 20px rgba(169, 87, 57, 0.14);
-  --font: "DM Sans", "Kalpurush", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
-  --heading-font: "DM Serif Display", "Kalpurush", "Noto Sans Bengali", "Hind Siliguri", Georgia, serif;
+  --font: "DM Sans", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  --heading-font: "DM Serif Display", "Hind Siliguri", "Noto Sans Bengali", Georgia, serif;
 }
 
 body {
