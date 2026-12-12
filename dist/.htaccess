@@ -1,0 +1,8 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^product/([a-zA-Z0-9-]+)/?$ product.php?slug=$1 [L,QSA]
+RewriteRule ^backend/(config|controllers|helpers)/ - [F,L]
+<FilesMatch "^(schema\.sql|\.env|local\.php)$">
+  Require all denied
+</FilesMatch>

@@ -1,0 +1,97 @@
+CREATE TABLE IF NOT EXISTS categories (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(150) NOT NULL UNIQUE,
+  description VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category_id INT UNSIGNED NULL,
+  name VARCHAR(180) NOT NULL,
+  slug VARCHAR(200) NOT NULL UNIQUE,
+  price DECIMAL(10,2) NOT NULL,
+  compare_at_price DECIMAL(10,2) NULL,
+  cost_price DECIMAL(10,2) NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 0,
+  short_description VARCHAR(500) NOT NULL DEFAULT '',
+  description TEXT NULL,
+  image_url VARCHAR(500) NULL,
+  is_featured TINYINT(1) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_products_active_created (is_active, created_at),
+  INDEX idx_products_price (price),
+  INDEX idx_products_category (category_id),
+  CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admins (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_code VARCHAR(24) NOT NULL UNIQUE,
+  customer_name VARCHAR(120) NOT NULL,
+  phone VARCHAR(24) NOT NULL,
+  address VARCHAR(500) NOT NULL,
+  delivery_zone ENUM('inside_dhaka','outside_dhaka') NOT NULL,
+  subtotal DECIMAL(10,2) NOT NULL,
+  delivery_fee DECIMAL(10,2) NOT NULL,
+  total DECIMAL(10,2) NOT NULL,
+  payment_method VARCHAR(24) NOT NULL DEFAULT 'COD',
+  status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled') NOT NULL DEFAULT 'Pending',
+  stock_returned TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_orders_status_created (status, created_at),
+  INDEX idx_orders_phone_code (phone, order_code)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id BIGINT UNSIGNED NOT NULL,
+  product_id INT UNSIGNED NULL,
+  product_name VARCHAR(180) NOT NULL,
+  unit_price DECIMAL(10,2) NOT NULL,
+  quantity SMALLINT UNSIGNED NOT NULL,
+  CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS inquiries (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS settings (
+  setting_key VARCHAR(100) PRIMARY KEY,
+  setting_value TEXT NOT NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO categories (name, slug, description) VALUES
+('Smart Gadgets', 'smart-gadgets', 'Useful technology and smart everyday finds.'),
+('Fashion Accessories', 'fashion-accessories', 'Easy-to-wear accessories and free-size favorites.'),
+('Travel & Beauty', 'travel-beauty', 'Travel-ready and self-care essentials.'),
+('Islamic Lifestyle', 'islamic-lifestyle', 'Thoughtful products for everyday Islamic living.');
+
+INSERT IGNORE INTO settings (setting_key, setting_value) VALUES
+('brand_name', 'TrustifyBD'),
+('tagline', 'Unique Finds. Smart Prices.'),
+('announcement', 'Thoughtful finds, delivered across Bangladesh.'),
+('delivery_dhaka', '70'),
+('delivery_outside', '130'),
+('seo_description', 'Discover useful gadgets, fashion, travel and lifestyle essentials at TrustifyBD.');
+
+INSERT IGNORE INTO products (category_id, name, slug, price, compare_at_price, stock, short_description, description, image_url, is_featured, is_active)
+SELECT id, 'Everyday Smart Mini Fan', 'everyday-smart-mini-fan', 690, 890, 24, 'A compact rechargeable breeze for your desk or commute.', 'A portable everyday companion with a lightweight design, rechargeable battery and adjustable airflow.', 'frontend/assets/images/placeholder.svg', 1, 1 FROM categories WHERE slug='smart-gadgets';
+INSERT IGNORE INTO products (category_id, name, slug, price, compare_at_price, stock, short_description, description, image_url, is_featured, is_active)
+SELECT id, 'Classic Everyday Tote', 'classic-everyday-tote', 850, NULL, 18, 'A roomy, easy-to-style tote for busy days.', 'A versatile carry-all designed for work, errands and weekend plans.', 'frontend/assets/images/placeholder.svg', 1, 1 FROM categories WHERE slug='fashion-accessories';

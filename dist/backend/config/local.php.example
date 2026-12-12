@@ -1,0 +1,7 @@
+<?php
+return [
+    'host' => '127.0.0.1',
+    'name' => 'your_cpanel_prefix_trustifybd',
+    'user' => 'your_cpanel_prefix_user',
+    'password' => 'replace-with-a-strong-database-password',
+];

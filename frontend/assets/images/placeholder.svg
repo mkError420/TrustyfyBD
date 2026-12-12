@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#eef4f2"/>
+  <circle cx="400" cy="360" r="180" fill="#d6e8e3"/>
+  <path d="M288 450l80-100 61 72 43-53 77 99H251z" fill="#0f766e" opacity=".8"/>
+  <circle cx="343" cy="306" r="28" fill="#d97706"/>
+  <text x="400" y="630" fill="#0f172a" font-family="Arial,sans-serif" font-size="32" text-anchor="middle" letter-spacing="5">TRUSTIFYBD</text>
+</svg>
