@@ -42,7 +42,9 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
       <?php if ($savings > 0): ?>
         <div class="card-badges"><span class="sale-tag">Save ৳<?= number_format($savings) ?></span></div>
       <?php endif; ?>
-      <img id="product-gallery-main" src="<?= e(public_image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" width="900" height="900">
+      <button class="product-image-zoom" id="product-image-zoom" type="button" aria-label="Zoom <?= e($product['name']) ?> image" aria-pressed="false" title="Hover to zoom; click to pin zoom">
+        <img id="product-gallery-main" src="<?= e(public_image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" width="900" height="900">
+      </button>
     </div>
     <?php if (count($product['gallery_images']) > 1): ?>
       <div class="product-thumbnails" aria-label="Product photos">
@@ -71,15 +73,31 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
       <?php endif; ?>
     </div>
     <?php if ($variants): ?>
-      <label class="variant-picker" for="product-variant">Choose an option
-        <select id="product-variant">
+      <fieldset class="variant-picker">
+        <legend>Choose an option</legend>
+        <div class="variant-options">
           <?php foreach ($variants as $variant): ?>
-            <option value="<?= (int)$variant['id'] ?>" data-price="<?= e((string)$variant['price']) ?>" data-stock="<?= (int)$variant['stock'] ?>" data-name="<?= e($variant['name']) ?>" <?= (int)$variant['id'] === (int)$selectedVariant['id'] ? 'selected' : '' ?>>
-              <?= e($variant['name']) ?> · ৳<?= number_format((float)$variant['price']) ?><?= (int)$variant['stock'] < 1 ? ' · Sold out' : '' ?>
-            </option>
+            <?php $variantInputId = 'product-variant-' . (int)$variant['id']; ?>
+            <input
+              class="variant-radio"
+              id="<?= e($variantInputId) ?>"
+              name="product_variant"
+              type="radio"
+              value="<?= (int)$variant['id'] ?>"
+              data-price="<?= e((string)$variant['price']) ?>"
+              data-stock="<?= (int)$variant['stock'] ?>"
+              data-name="<?= e($variant['name']) ?>"
+              <?= (int)$variant['id'] === (int)$selectedVariant['id'] ? 'checked' : '' ?>
+              <?= (int)$variant['stock'] < 1 ? 'disabled' : '' ?>
+            >
+            <label class="variant-option<?= (int)$variant['stock'] < 1 ? ' is-sold-out' : '' ?>" for="<?= e($variantInputId) ?>">
+              <span><?= e($variant['name']) ?></span>
+              <strong>৳<?= number_format((float)$variant['price']) ?></strong>
+              <?php if ((int)$variant['stock'] < 1): ?><small>Sold out</small><?php endif; ?>
+            </label>
           <?php endforeach; ?>
-        </select>
-      </label>
+        </div>
+      </fieldset>
     <?php endif; ?>
     <p id="product-stock" class="<?= $stock > 0 ? 'stock-available' : 'stock-empty' ?>">
       <?= $stock > 0 ? '✓ In stock (' . $stock . ' available) — ready to ship' : 'Currently out of stock' ?>

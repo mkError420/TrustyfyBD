@@ -29,7 +29,8 @@
   --radius-lg: 8px;
   --shadow: 0 16px 40px rgba(37, 43, 36, 0.09);
   --shadow-gold: 0 8px 20px rgba(169, 87, 57, 0.14);
-  --font: "DM Sans", "Hind Siliguri", sans-serif;
+  --font: "DM Sans", "Kalpurush", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  --heading-font: "DM Serif Display", "Kalpurush", "Noto Sans Bengali", "Hind Siliguri", Georgia, serif;
 }
 
 body {
@@ -153,7 +154,7 @@ h3,
 
 .hero h1 {
   margin: 22px 0 18px;
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: clamp(54px, 6.2vw, 82px);
   font-weight: 400;
   letter-spacing: -0.035em;
@@ -267,7 +268,7 @@ h3,
 }
 
 .hero-art-note strong {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 19px;
   font-weight: 400;
 }
@@ -289,7 +290,7 @@ h3,
   display: grid;
   min-height: 430px;
   place-items: center;
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 38px;
   text-align: center;
 }
@@ -352,7 +353,7 @@ h3,
 }
 
 .section-heading h2 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: clamp(32px, 4vw, 43px);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -393,7 +394,7 @@ h3,
 
 .category-card h3 {
   margin-top: auto;
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 20px;
   font-weight: 400;
 }
@@ -468,7 +469,7 @@ h3,
 }
 
 .product-card h3 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 17px;
   font-weight: 400;
 }
@@ -515,7 +516,7 @@ h3,
 
 .combo-banner h2,
 .newsletter h2 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-weight: 400;
 }
 
@@ -537,7 +538,7 @@ h3,
 
 .maker-note-number {
   color: var(--gold-bright);
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 25px;
   font-style: italic;
   line-height: 1.05;
@@ -545,7 +546,7 @@ h3,
 
 .maker-note h2 {
   margin: 6px 0 8px;
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 30px;
   font-weight: 400;
 }
@@ -635,7 +636,7 @@ h3,
 
 .cookie-notice h2 {
   margin: 5px 0;
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 23px;
   font-weight: 400;
 }
@@ -690,7 +691,7 @@ h3,
 .page-hero h1,
 .about-grid h2,
 .contact-layout h2 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-weight: 400;
 }
 
@@ -777,14 +778,47 @@ h3,
 }
 
 .product-main-image {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 3px;
   background: #efede5;
   box-shadow: none;
 }
 
+.product-image-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.product-main-image.is-zoomed .product-image-zoom {
+  cursor: zoom-out;
+}
+
 .product-main-image img {
+  transform-origin: var(--zoom-origin, center);
+  transition: transform 0.3s ease;
   mix-blend-mode: multiply;
+}
+
+@media (hover: hover) {
+  .product-main-image:not(.is-zoomed):hover img {
+    transform: scale(1.65);
+  }
+}
+
+.product-main-image.is-zoomed img {
+  transform: scale(1.65);
+}
+
+.product-image-zoom:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: -4px;
 }
 
 .product-thumbnails {
@@ -822,7 +856,7 @@ h3,
 }
 
 .product-info h1 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-weight: 400;
 }
 
@@ -852,23 +886,88 @@ h3,
 }
 
 .variant-picker {
-  display: grid;
-  max-width: 360px;
-  gap: 7px;
+  min-width: 0;
   margin: 20px 0 12px;
+  padding: 0;
+  border: 0;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
 }
 
-.variant-picker select {
-  min-height: 44px;
-  padding: 9px 12px;
+.variant-picker legend {
+  margin-bottom: 8px;
+}
+
+.variant-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.variant-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.variant-option {
+  display: inline-flex;
+  min-width: 94px;
+  min-height: 48px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 7px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   color: var(--text-strong);
   background: var(--surface);
-  font: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.35;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+
+.variant-option strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.variant-option small {
+  color: var(--danger);
+  font-size: 9px;
+}
+
+.variant-radio:checked + .variant-option {
+  color: #fffefa;
+  border-color: #294239;
+  background: #294239;
+}
+
+.variant-radio:checked + .variant-option strong {
+  color: #fffefa;
+}
+
+.variant-radio:focus-visible + .variant-option {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.variant-radio:disabled + .variant-option {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.variant-radio:disabled:checked + .variant-option {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 
 .buy-row {
@@ -884,7 +983,7 @@ h3,
 }
 
 .product-description h2 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 21px;
   font-weight: 400;
 }
@@ -960,7 +1059,7 @@ h3,
 }
 
 .three-points article h3 {
-  font-family: "DM Serif Display", Georgia, serif;
+  font-family: var(--heading-font);
   font-weight: 400;
 }
 

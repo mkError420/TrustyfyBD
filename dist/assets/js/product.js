@@ -6,22 +6,48 @@
       const max = Number(quantity.max) || 20;
       quantity.value = String(Math.max(min, Math.min(max, Number(quantity.value) || min)));
     });
+    const imageStage = document.querySelector('.product-main-image');
+    const zoomButton = document.querySelector('#product-image-zoom');
+    if (imageStage && zoomButton) {
+      imageStage.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch') return;
+        const bounds = imageStage.getBoundingClientRect();
+        const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+        const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+        imageStage.style.setProperty('--zoom-origin', x + '% ' + y + '%');
+      });
+      imageStage.addEventListener('pointerleave', function () {
+        if (!imageStage.classList.contains('is-zoomed')) {
+          imageStage.style.setProperty('--zoom-origin', 'center');
+        }
+      });
+      zoomButton.addEventListener('click', function () {
+        const zoomed = imageStage.classList.toggle('is-zoomed');
+        zoomButton.setAttribute('aria-pressed', String(zoomed));
+        zoomButton.setAttribute('aria-label', (zoomed ? 'Zoom out' : 'Zoom') + ' product image');
+      });
+    }
     document.addEventListener('click', function (event) {
       const thumbnail = event.target.closest('[data-gallery-image]');
       if (!thumbnail) return;
       const mainImage = document.querySelector('#product-gallery-main');
       if (mainImage) mainImage.src = thumbnail.dataset.galleryImage;
+      if (imageStage && zoomButton) {
+        imageStage.classList.remove('is-zoomed');
+        imageStage.style.setProperty('--zoom-origin', 'center');
+        zoomButton.setAttribute('aria-pressed', 'false');
+        zoomButton.setAttribute('aria-label', 'Zoom product image');
+      }
       document.querySelectorAll('.product-thumbnail').forEach((button) => {
         const selected = button === thumbnail;
         button.classList.toggle('is-selected', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
     });
-    const variantSelect = document.querySelector('#product-variant');
-    if (variantSelect) variantSelect.addEventListener('change', function () {
-      const option = variantSelect.selectedOptions[0];
-      const price = Number(option.dataset.price);
-      const stock = Number(option.dataset.stock);
+    document.querySelectorAll('input[name="product_variant"]').forEach((variantInput) => variantInput.addEventListener('change', function () {
+      if (!variantInput.checked) return;
+      const price = Number(variantInput.dataset.price);
+      const stock = Number(variantInput.dataset.stock);
       const button = document.querySelector('.add-to-cart[data-id]');
       const priceNode = document.querySelector('#product-price');
       const stockNode = document.querySelector('#product-stock');
@@ -41,13 +67,13 @@
         quantity.value = String(Math.min(Number(quantity.value) || 1, Number(quantity.max)));
       }
       if (button) {
-        button.dataset.variantId = option.value;
-        button.dataset.variantName = option.dataset.name;
+        button.dataset.variantId = variantInput.value;
+        button.dataset.variantName = variantInput.dataset.name;
         button.dataset.price = String(price);
         button.dataset.stock = String(stock);
         button.disabled = stock < 1;
         button.textContent = stock > 0 ? 'Add to bag' : 'Sold out';
       }
-    });
+    }));
   });
 })();

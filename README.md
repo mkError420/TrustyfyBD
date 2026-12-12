@@ -56,3 +56,5 @@ The cart is kept in browser local storage for convenience. The storefront uses a
 - `scripts/build-dist.php` — production package export
 
 The storefront exposes dynamic titles, description/OpenGraph metadata, Product and BreadcrumbList JSON-LD, `robots.txt` and a generated sitemap at `/sitemap.xml`. An Apache rewrite also enables `/product/{slug}` URLs.
+
+Product detail photos support hover zoom on pointer devices and tap/click zoom on touch and keyboard-accessible controls. Product options are shown as inline choices. Bengali text uses Kalpurush when installed, with Noto Sans Bengali and Hind Siliguri fallbacks.
