@@ -11,8 +11,65 @@ if (!$product) {
 }
 $pageTitle = $product['name'];
 $pageDescription = $product['short_description'];
-$related = find_products(['category' => $product['category_slug'], 'limit' => 4]);
-$related = array_values(array_filter($related, static fn($item) => (int)$item['id'] !== (int)$product['id']));
+$reviewNotice = $_SESSION['product_review_notice'] ?? '';
+unset($_SESSION['product_review_notice']);
+$reviewError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        csrf_check($_POST['_token'] ?? null);
+        if (($_POST['action'] ?? '') !== 'submit_review') {
+            throw new InvalidArgumentException('Choose a valid review action.');
+        }
+        $reviewerName = required_string($_POST, 'reviewer_name', 120);
+        $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
+        if ($rating === false || $rating === null || $rating < 1 || $rating > 5) {
+            throw new InvalidArgumentException('Choose a rating from 1 to 5 stars.');
+        }
+        $reviewText = required_string($_POST, 'review_text', 2000);
+        db()->prepare('INSERT INTO product_reviews (product_id, reviewer_name, rating, review_text, status) VALUES (?, ?, ?, ?, ?)')->execute([
+            (int)$product['id'],
+            $reviewerName,
+            $rating,
+            $reviewText,
+            'pending',
+        ]);
+        $_SESSION['product_review_notice'] = 'Thank you. Your review has been sent for approval.';
+        header('Location: ' . app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews'));
+        exit;
+    } catch (InvalidArgumentException $exception) {
+        $reviewError = $exception->getMessage();
+    } catch (PDOException $exception) {
+        error_log($exception->getMessage());
+        $reviewError = 'We could not submit your review right now. Please try again later.';
+    } catch (RuntimeException $exception) {
+        $reviewError = $exception->getMessage();
+    }
+}
+
+$reviewSummary = db()->prepare("SELECT COUNT(*) AS review_count, COALESCE(AVG(rating), 0) AS rating_average FROM product_reviews WHERE product_id=? AND status='approved'");
+$reviewSummary->execute([$product['id']]);
+$reviewSummary = $reviewSummary->fetch();
+$reviewCount = (int)$reviewSummary['review_count'];
+$reviewAverage = (float)$reviewSummary['rating_average'];
+$reviewQuery = db()->prepare("SELECT reviewer_name, rating, review_text, created_at FROM product_reviews WHERE product_id=? AND status='approved' ORDER BY created_at DESC LIMIT 20");
+$reviewQuery->execute([$product['id']]);
+$reviews = $reviewQuery->fetchAll();
+
+$related = find_products(['category' => $product['category_slug'], 'limit' => 12]);
+$related = array_slice(array_values(array_filter($related, static fn($item) => (int)$item['id'] !== (int)$product['id'])), 0, 4);
+if (count($related) < 4) {
+    $relatedIds = array_map('intval', array_column($related, 'id'));
+    $relatedIds[] = (int)$product['id'];
+    foreach (find_products(['limit' => 16]) as $candidate) {
+        if (!in_array((int)$candidate['id'], $relatedIds, true)) {
+            $related[] = $candidate;
+            $relatedIds[] = (int)$candidate['id'];
+        }
+        if (count($related) >= 4) {
+            break;
+        }
+    }
+}
 $variants = $product['variants'] ?? [];
 $selectedVariant = null;
 foreach ($variants as $variant) {
@@ -29,7 +86,11 @@ $savings = ($compareAt > $price) ? $compareAt - $price : 0;
 require dirname(__DIR__) . '/components/header.php';
 $origin = site_origin();
 $canonical = $origin . app_url('product.php?slug=' . rawurlencode($product['slug']));
-echo json_ld(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product['name'], 'image' => array_map('public_image_url', $product['gallery_images']), 'description' => $product['short_description'], 'sku' => (string)$product['id'], 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => number_format((float)$product['price'], 2, '.', ''), 'availability' => (int)$product['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => $canonical]]);
+$productStructuredData = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product['name'], 'image' => array_map('public_image_url', $product['gallery_images']), 'description' => $product['short_description'], 'sku' => (string)$product['id'], 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => number_format((float)$product['price'], 2, '.', ''), 'availability' => (int)$product['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => $canonical]];
+if ($reviewCount > 0) {
+    $productStructuredData['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => number_format($reviewAverage, 1, '.', ''), 'reviewCount' => $reviewCount];
+}
+echo json_ld($productStructuredData);
 echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $origin . app_url('index.php')],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $origin . app_url('shop.php')],
@@ -130,13 +191,68 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
     </div>
   </div>
 </section>
+<section class="section section-soft product-reviews-section" id="product-reviews">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Customer notes</span>
+        <h2>Reviews &amp; ratings</h2>
+      </div>
+      <div class="review-summary">
+        <strong><?= $reviewCount ? number_format($reviewAverage, 1) : '—' ?></strong>
+        <span class="review-stars" aria-label="<?= $reviewCount ? e(number_format($reviewAverage, 1) . ' out of 5 stars') : 'No ratings yet' ?>"><?= $reviewCount ? str_repeat('★', (int)round($reviewAverage)) . str_repeat('☆', 5 - (int)round($reviewAverage)) : '☆☆☆☆☆' ?></span>
+        <small><?= $reviewCount ?> <?= $reviewCount === 1 ? 'review' : 'reviews' ?></small>
+      </div>
+    </div>
+    <div class="product-reviews-layout">
+      <div class="review-list">
+        <?php if ($reviews): ?>
+          <?php foreach ($reviews as $review): ?>
+            <article class="review-card">
+              <div class="review-card-heading">
+                <strong><?= e($review['reviewer_name']) ?></strong>
+                <time datetime="<?= e(date('c', strtotime($review['created_at']))) ?>"><?= e(date('M j, Y', strtotime($review['created_at']))) ?></time>
+              </div>
+              <span class="review-stars" aria-label="<?= (int)$review['rating'] ?> out of 5 stars"><?= str_repeat('★', (int)$review['rating']) . str_repeat('☆', 5 - (int)$review['rating']) ?></span>
+              <p><?= nl2br(e($review['review_text'])) ?></p>
+            </article>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <div class="review-empty"><h3>No reviews yet</h3><p>Be the first to share what you think about this find.</p></div>
+        <?php endif; ?>
+      </div>
+      <form class="review-form" method="post" action="<?= e(app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews')) ?>">
+        <span class="eyebrow">Tried it yourself?</span>
+        <h3>Leave a review</h3>
+        <p>Reviews are published after a quick admin check.</p>
+        <?php if ($reviewNotice): ?><div class="review-feedback review-feedback-success" role="status"><?= e($reviewNotice) ?></div><?php endif; ?>
+        <?php if ($reviewError): ?><div class="review-feedback review-feedback-error" role="alert"><?= e($reviewError) ?></div><?php endif; ?>
+        <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="action" value="submit_review">
+        <label class="review-form-field">Your name<input name="reviewer_name" required maxlength="120" autocomplete="name"></label>
+        <label class="review-form-field">Rating
+          <select name="rating" required>
+            <option value="">Choose a rating</option>
+            <option value="5">★★★★★ — Excellent</option>
+            <option value="4">★★★★☆ — Very good</option>
+            <option value="3">★★★☆☆ — Good</option>
+            <option value="2">★★☆☆☆ — Fair</option>
+            <option value="1">★☆☆☆☆ — Poor</option>
+          </select>
+        </label>
+        <label class="review-form-field">Your review<textarea name="review_text" required maxlength="2000" rows="4" placeholder="What did you think?"></textarea></label>
+        <button class="button button-primary" type="submit">Submit review</button>
+      </form>
+    </div>
+  </div>
+</section>
 <?php if ($related): ?>
   <section class="section section-soft">
     <div class="container">
       <div class="section-heading">
         <div>
-          <span class="eyebrow">More good finds</span>
-          <h2>You may also like</h2>
+          <span class="eyebrow">A few more to explore</span>
+          <h2>Similar products</h2>
         </div>
         <a class="text-link" href="<?= e(app_url('shop.php')) ?>">View all →</a>
       </div>

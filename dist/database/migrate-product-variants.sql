@@ -21,6 +21,18 @@ CREATE TABLE IF NOT EXISTS product_images (
   CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id INT UNSIGNED NOT NULL,
+  reviewer_name VARCHAR(120) NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL,
+  review_text TEXT NOT NULL,
+  status ENUM('pending','approved') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_product_reviews_status_product (product_id, status, created_at),
+  CONSTRAINT fk_product_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 SET @trustify_has_variant_id = (
   SELECT COUNT(*)
   FROM information_schema.COLUMNS

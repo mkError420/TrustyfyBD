@@ -43,6 +43,7 @@ function admin_header(string $title): void
         <a class="<?= $currentScript === 'index.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/index.php')) ?>">◈ Overview</a>
         <a class="<?= $currentScript === 'products.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/products.php')) ?>">✦ Products</a>
         <a class="<?= $currentScript === 'categories.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/categories.php')) ?>">▤ Collections</a>
+        <a class="<?= $currentScript === 'reviews.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/reviews.php')) ?>">★ Reviews</a>
         <a class="<?= $currentScript === 'orders.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/orders.php')) ?>">↗ Orders</a>
         <a class="<?= $currentScript === 'settings.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/settings.php')) ?>">⚙ Settings</a>
       </nav>

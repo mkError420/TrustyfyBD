@@ -325,6 +325,42 @@
   font-weight: 600;
 }
 
+.review-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.review-admin-filters a {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.review-admin-filters a.is-active {
+  color: var(--gold-bright);
+  border-color: var(--border-gold);
+  background: var(--gold-soft);
+}
+
+.admin-review-stars {
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.admin-panel td.review-admin-text {
+  max-width: 430px;
+  color: var(--text-muted);
+  white-space: normal;
+  line-height: 1.65;
+}
+
+.review-admin-actions .review-approve {
+  color: var(--emerald);
+}
+
 .table-sub {
   display: block;
   color: var(--text-subtle);
