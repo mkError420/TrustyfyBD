@@ -28,8 +28,31 @@
   .category-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .shop-toolbar {
-    grid-template-columns: repeat(2, 1fr);
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+  .shop-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(320px, 86vw);
+    overflow-y: auto;
+    border-radius: 0;
+    border-right: 1px solid var(--border-gold);
+    transform: translateX(-105%);
+    transition: transform 0.24s ease;
+  }
+  .shop-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .sidebar-toggle,
+  .sidebar-close {
+    display: inline-grid;
+  }
+  .shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .product-detail {
     gap: 32px;
@@ -245,14 +268,14 @@
   .page-hero h1 {
     font-size: 32px;
   }
-  .shop-toolbar {
-    grid-template-columns: 1fr 1fr;
-    padding: 14px;
-    gap: 10px;
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .shop-toolbar .filter-group:first-child,
-  .shop-toolbar > .button {
-    grid-column: 1 / -1;
+  .shop-topbar {
+    padding: 12px 14px;
+  }
+  .sort-select {
+    min-width: 140px;
   }
   .product-detail {
     grid-template-columns: 1fr;
