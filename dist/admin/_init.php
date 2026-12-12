@@ -9,12 +9,72 @@ require_once $bootstrap;
 
 function admin_header(string $title): void
 {
-    ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= e($title) ?> | TrustifyBD Admin</title><link rel="stylesheet" href="<?= e(asset_url('css/variables.css')) ?>"><link rel="stylesheet" href="<?= e(asset_url('css/reset.css')) ?>"><link rel="stylesheet" href="<?= e(asset_url('css/admin.css')) ?>"></head><body class="admin-body"><header class="admin-top"><a href="<?= e(app_url('admin/index.php')) ?>" class="admin-brand"><span class="brand-mark">T</span> TrustifyBD <small>ADMIN</small></a><?php if (!empty($_SESSION['admin_id'])): ?><nav><a href="<?= e(app_url('admin/index.php')) ?>">Overview</a><a href="<?= e(app_url('admin/products.php')) ?>">Products</a><a href="<?= e(app_url('admin/categories.php')) ?>">Categories</a><a href="<?= e(app_url('admin/orders.php')) ?>">Orders</a><a href="<?= e(app_url('admin/settings.php')) ?>">Settings</a></nav><form method="post" action="<?= e(app_url('admin/logout.php')) ?>"><input type="hidden" name="_token" value="<?= e(csrf_token()) ?>"><button class="admin-logout">Sign out</button></form><?php endif; ?></header><main class="admin-main"><?php if (!empty($_SESSION['admin_notice'])): ?><div class="admin-notice"><?= e($_SESSION['admin_notice']) ?></div><?php unset($_SESSION['admin_notice']); endif; ?><?php
+    $isLoggedIn = !empty($_SESSION['admin_id']);
+    $currentScript = basename((string)($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
+    ?><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= e($title) ?> | TrustifyBD Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<?= e(asset_url('css/variables.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('css/reset.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('css/admin.css')) ?>">
+</head>
+<body class="admin-body">
+<?php if ($isLoggedIn): ?>
+  <div class="admin-mobile-bar">
+    <a href="<?= e(app_url('admin/index.php')) ?>" class="admin-brand" style="padding:0;margin:0;border:0">
+      <span class="brand-mark">T</span>
+      <span>TrustifyBD <small>ADMIN</small></span>
+    </a>
+    <button type="button" class="admin-menu-btn" aria-label="Toggle navigation" onclick="document.getElementById('admin-sidebar').classList.toggle('is-open')">☰</button>
+  </div>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar">
+      <a href="<?= e(app_url('admin/index.php')) ?>" class="admin-brand">
+        <span class="brand-mark">T</span>
+        <span>TrustifyBD <small>ADMIN PANEL</small></span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <a class="<?= $currentScript === 'index.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/index.php')) ?>">◈ Overview</a>
+        <a class="<?= $currentScript === 'products.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/products.php')) ?>">✦ Products</a>
+        <a class="<?= $currentScript === 'categories.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/categories.php')) ?>">▤ Collections</a>
+        <a class="<?= $currentScript === 'orders.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/orders.php')) ?>">↗ Orders</a>
+        <a class="<?= $currentScript === 'settings.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/settings.php')) ?>">⚙ Settings</a>
+      </nav>
+      <div class="admin-sidebar-foot">
+        <a class="admin-store-link" href="<?= e(app_url('index.php')) ?>" target="_blank" rel="noopener">View storefront <span>↗</span></a>
+        <form method="post" action="<?= e(app_url('admin/logout.php')) ?>">
+          <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
+          <button class="admin-logout" type="submit">Sign out →</button>
+        </form>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <?php if (!empty($_SESSION['admin_notice'])): ?>
+        <div class="admin-notice"><?= e($_SESSION['admin_notice']) ?></div>
+        <?php unset($_SESSION['admin_notice']); ?>
+      <?php endif; ?>
+<?php else: ?>
+  <main class="admin-login-wrap">
+<?php endif;
 }
 
 function admin_footer(): void
 {
-    ?></main></body></html><?php
+    $isLoggedIn = !empty($_SESSION['admin_id']);
+    if ($isLoggedIn): ?>
+    </main>
+  </div>
+<?php else: ?>
+  </main>
+<?php endif; ?>
+</body>
+</html><?php
 }
 
 function admin_redirect(string $target): never

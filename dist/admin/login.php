@@ -27,5 +27,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 admin_header('Admin sign in');
 ?>
-<section class="admin-login"><a class="brand" href="<?= e(app_url('index.php')) ?>"><span class="brand-mark">T</span><span>TrustifyBD<small>Store administration</small></span></a><h1>Welcome back</h1><p>Sign in to manage your store.</p><?php if ($error): ?><div class="admin-error"><?= e($error) ?></div><?php endif; ?><form method="post"><input type="hidden" name="_token" value="<?= e(csrf_token()) ?>"><label>Email address<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="admin-button" type="submit">Sign in</button></form><a class="admin-back" href="<?= e(app_url('index.php')) ?>">← Back to storefront</a></section>
+<section class="admin-login">
+  <a class="admin-brand" style="padding:0;margin:0;border:0" href="<?= e(app_url('index.php')) ?>">
+    <span class="brand-mark">T</span>
+    <span>TrustifyBD <small>STORE ADMINISTRATION</small></span>
+  </a>
+  <h1>Welcome back</h1>
+  <p>Sign in to manage products, orders, and store settings.</p>
+  <?php if ($error): ?>
+    <div class="admin-error"><?= e($error) ?></div>
+  <?php endif; ?>
+  <form method="post">
+    <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
+    <label>Email address<input name="email" type="email" required autocomplete="username" placeholder="admin@trustifybd.com"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••••••"></label>
+    <button class="admin-button" type="submit">Sign in →</button>
+  </form>
+  <a class="admin-back" href="<?= e(app_url('index.php')) ?>">← Back to storefront</a>
+</section>
 <?php admin_footer(); ?>

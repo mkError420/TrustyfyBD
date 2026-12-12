@@ -1,19 +1,48 @@
 <?php
 $cardProduct = $cardProduct ?? [];
 $productHref = app_url('product.php?slug=' . rawurlencode((string)$cardProduct['slug']));
+$price = (float)($cardProduct['price'] ?? 0);
+$compareAt = !empty($cardProduct['compare_at_price']) ? (float)$cardProduct['compare_at_price'] : 0;
+$discountPercent = ($compareAt > $price && $compareAt > 0) ? (int)round((($compareAt - $price) / $compareAt) * 100) : 0;
+$stock = (int)($cardProduct['stock'] ?? 0);
 ?>
 <article class="product-card">
   <a class="product-image" href="<?= e($productHref) ?>">
-    <?php if (!empty($cardProduct['compare_at_price']) && $cardProduct['compare_at_price'] > $cardProduct['price']): ?><span class="sale-tag">On offer</span><?php endif; ?>
+    <div class="card-badges">
+      <?php if ($discountPercent > 0): ?>
+        <span class="sale-tag">-<?= $discountPercent ?>%</span>
+      <?php else: ?>
+        <span></span>
+      <?php endif; ?>
+      <?php if ($stock <= 0): ?>
+        <span class="stock-pill out-stock">Sold out</span>
+      <?php elseif ($stock <= 5): ?>
+        <span class="stock-pill low-stock">Only <?= $stock ?> left</span>
+      <?php else: ?>
+        <span class="stock-pill in-stock">In stock</span>
+      <?php endif; ?>
+    </div>
     <img src="<?= e(public_image_url($cardProduct['image_url'] ?? null)) ?>" alt="<?= e($cardProduct['name'] ?? 'Product') ?>" loading="lazy" width="600" height="600">
   </a>
   <div class="product-card-body">
     <span class="eyebrow"><?= e($cardProduct['category_name'] ?? 'TrustifyBD pick') ?></span>
     <h3><a href="<?= e($productHref) ?>"><?= e($cardProduct['name'] ?? '') ?></a></h3>
     <p class="product-short"><?= e($cardProduct['short_description'] ?? '') ?></p>
-    <div class="price-row"><strong>৳<?= number_format((float)$cardProduct['price']) ?></strong>
-      <?php if (!empty($cardProduct['compare_at_price'])): ?><del>৳<?= number_format((float)$cardProduct['compare_at_price']) ?></del><?php endif; ?>
+    <div class="price-row">
+      <strong>৳<?= number_format($price) ?></strong>
+      <?php if ($compareAt > $price): ?>
+        <del>৳<?= number_format($compareAt) ?></del>
+      <?php endif; ?>
     </div>
-    <button class="button button-outline add-to-cart" type="button" data-id="<?= (int)$cardProduct['id'] ?>" data-name="<?= e($cardProduct['name'] ?? '') ?>" data-price="<?= e((string)$cardProduct['price']) ?>" data-image="<?= e(public_image_url($cardProduct['image_url'] ?? null)) ?>" data-stock="<?= (int)($cardProduct['stock'] ?? 0) ?>">Add to cart</button>
+    <button
+      class="button button-outline add-to-cart"
+      type="button"
+      <?= $stock <= 0 ? 'disabled' : '' ?>
+      data-id="<?= (int)$cardProduct['id'] ?>"
+      data-name="<?= e($cardProduct['name'] ?? '') ?>"
+      data-price="<?= e((string)$cardProduct['price']) ?>"
+      data-image="<?= e(public_image_url($cardProduct['image_url'] ?? null)) ?>"
+      data-stock="<?= $stock ?>"
+    ><?= $stock > 0 ? 'Add to cart' : 'Out of stock' ?></button>
   </div>
 </article>
