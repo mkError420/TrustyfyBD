@@ -771,6 +771,7 @@ h3,
 
 .product-detail {
   gap: clamp(28px, 5vw, 66px);
+  padding-block: 52px;
 }
 
 .product-gallery {
@@ -801,6 +802,8 @@ h3,
 }
 
 .product-main-image img {
+  height: min(38vw, 460px);
+  object-fit: contain;
   transform-origin: var(--zoom-origin, center);
   transition: transform 0.3s ease;
   mix-blend-mode: multiply;
@@ -1171,7 +1174,11 @@ h3,
   }
 
   .product-detail {
-    padding-top: 28px;
+    padding-block: 24px 36px;
+  }
+
+  .product-main-image img {
+    height: min(82vw, 340px);
   }
 
   .product-thumbnail {
