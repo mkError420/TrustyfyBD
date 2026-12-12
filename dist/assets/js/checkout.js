@@ -13,7 +13,7 @@
           document.querySelector('#cart-checkout').classList.add('is-disabled');
           return;
         }
-        cartItems.innerHTML = items.map((item) => '<article class="cart-item"><img src="' + escapeHtml(imageUrl(item.image_url)) + '" alt=""><div class="cart-item-main"><a href="product.php?slug=' + encodeURIComponent(item.slug) + '"><strong>' + escapeHtml(item.name) + '</strong></a><span>৳' + Number(item.price).toLocaleString() + '</span><div class="quantity-control"><button type="button" data-qty="' + item.id + '" data-change="-1" aria-label="Decrease quantity">−</button><span>' + item.quantity + '</span><button type="button" data-qty="' + item.id + '" data-change="1" aria-label="Increase quantity">+</button></div></div><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong><button class="remove-item" type="button" data-remove="' + item.id + '">Remove</button></article>').join('');
+        cartItems.innerHTML = items.map((item) => '<article class="cart-item"><img src="' + escapeHtml(imageUrl(item.image_url)) + '" alt=""><div class="cart-item-main"><a href="product.php?slug=' + encodeURIComponent(item.slug) + '"><strong>' + escapeHtml(item.name) + '</strong></a>' + (item.variant_name ? '<small>' + escapeHtml(item.variant_name) + '</small>' : '') + '<span>৳' + Number(item.price).toLocaleString() + '</span><div class="quantity-control"><button type="button" data-qty="' + item.id + '" data-variant-id="' + (item.variant_id || '') + '" data-change="-1" aria-label="Decrease quantity">−</button><span>' + item.quantity + '</span><button type="button" data-qty="' + item.id + '" data-variant-id="' + (item.variant_id || '') + '" data-change="1" aria-label="Increase quantity">+</button></div></div><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong><button class="remove-item" type="button" data-remove="' + item.id + '" data-variant-id="' + (item.variant_id || '') + '">Remove</button></article>').join('');
         document.querySelector('#cart-subtotal').textContent = money(items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0));
       } catch (error) {
         cartItems.innerHTML = '<p class="error-message">' + escapeHtml(error.message) + '</p>';
@@ -32,7 +32,7 @@
             checkoutNode.innerHTML = '<p>Your cart is empty. <a href="shop.php">Browse the shop</a>.</p>';
             form.querySelector('[type=submit]').disabled = true;
           } else {
-            checkoutNode.innerHTML = items.map((item) => '<div class="summary-row"><span>' + escapeHtml(item.name) + ' × ' + item.quantity + '</span><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong></div>').join('');
+            checkoutNode.innerHTML = items.map((item) => '<div class="summary-row"><span>' + escapeHtml(item.name) + (item.variant_name ? ' · ' + escapeHtml(item.variant_name) : '') + ' × ' + item.quantity + '</span><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong></div>').join('');
             form.querySelector('[type=submit]').disabled = false;
           }
           updateTotals();
@@ -58,7 +58,7 @@
         message.textContent = '';
         try {
           const payload = Object.fromEntries(new FormData(form).entries());
-          payload.items = items.map((item) => ({ id: item.id, quantity: item.quantity }));
+          payload.items = items.map((item) => ({ id: item.id, variant_id: item.variant_id, quantity: item.quantity }));
           const result = await TrustifyApi.post(window.TRUSTIFY.ordersApi, payload);
           TrustifyCart.write([]);
           document.querySelector('#success-code').textContent = result.order_code;
@@ -73,13 +73,13 @@
     document.addEventListener('click', function (event) {
       const quantityButton = event.target.closest('[data-qty]');
       if (quantityButton) {
-        const item = TrustifyCart.read().find((entry) => Number(entry.id) === Number(quantityButton.dataset.qty));
-        if (item) TrustifyCart.setQuantity(item.id, Number(item.quantity) + Number(quantityButton.dataset.change));
+        const item = TrustifyCart.read().find((entry) => Number(entry.id) === Number(quantityButton.dataset.qty) && Number(entry.variant_id || 0) === Number(quantityButton.dataset.variantId || 0));
+        if (item) TrustifyCart.setQuantity(item.id, Number(item.quantity) + Number(quantityButton.dataset.change), item.variant_id);
         renderCart();
       }
       const removeButton = event.target.closest('[data-remove]');
       if (removeButton) {
-        TrustifyCart.remove(removeButton.dataset.remove);
+        TrustifyCart.remove(removeButton.dataset.remove, removeButton.dataset.variantId);
         renderCart();
       }
     });

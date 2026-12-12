@@ -23,9 +23,22 @@
   </div>
   <div class="container copyright">
     <span>© <?= date('Y') ?> <?= e(site_settings()['brand_name']) ?>. All rights reserved.</span>
-    <span>Cash on Delivery · Made for Bangladesh</span>
+    <span>Cash on Delivery · Made for Bangladesh · <button class="footer-cookie-link" id="cookie-info-link" type="button">Cookie information</button></span>
   </div>
 </footer>
+<aside class="cookie-notice" id="cookie-notice" role="region" aria-label="Cookie information" hidden>
+  <div class="cookie-notice-copy">
+    <span class="eyebrow">A note on cookies</span>
+    <h2>Cookies, kept simple.</h2>
+    <p>Essential cookies help secure your session and keep checkout working. Your basket stays in this browser. We don’t use advertising or analytics cookies.</p>
+    <details>
+      <summary>What does this site store?</summary>
+      <p>A session cookie supports secure store and admin requests. A small preference cookie remembers your choice for up to 12 months.</p>
+    </details>
+    <p class="cookie-notice-error" id="cookie-notice-error" role="alert" hidden>Your browser couldn’t save this preference. Check your cookie settings and try again.</p>
+  </div>
+  <button class="button button-primary cookie-accept" id="cookie-accept" type="button">Accept cookies</button>
+</aside>
 <script>window.TRUSTIFY = { productsApi: <?= json_encode(app_url('backend/api/products.php')) ?>, ordersApi: <?= json_encode(app_url('backend/api/orders.php')) ?>, contactApi: <?= json_encode(app_url('backend/api/contact.php')) ?>, trackApi: <?= json_encode(app_url('backend/api/track.php')) ?>, csrf: <?= json_encode(csrf_token()) ?>, delivery: { inside_dhaka: <?= (int)$settings['delivery_dhaka'] ?>, outside_dhaka: <?= (int)$settings['delivery_outside'] ?> } };</script>
 <script src="<?= e(asset_url('js/api.js')) ?>" defer></script>
 <script src="<?= e(asset_url('js/cart.js')) ?>" defer></script>
@@ -34,5 +47,6 @@
 <script src="<?= e(asset_url('js/product.js')) ?>" defer></script>
 <script src="<?= e(asset_url('js/checkout.js')) ?>" defer></script>
 <script src="<?= e(asset_url('js/seo.js')) ?>" defer></script>
+<script src="<?= e(asset_url('js/cookie-consent.js')) ?>" defer></script>
 </body>
 </html>

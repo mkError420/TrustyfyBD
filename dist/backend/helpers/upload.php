@@ -26,3 +26,26 @@ function save_product_image(array $file): ?string
     }
     return 'backend/uploads/products/' . $filename;
 }
+
+function save_product_gallery(array $files): array
+{
+    if (!isset($files['name']) || !is_array($files['name'])) {
+        return [];
+    }
+
+    $saved = [];
+    foreach ($files['name'] as $index => $name) {
+        $error = $files['error'][$index] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        $saved[] = save_product_image([
+            'name' => $name,
+            'type' => $files['type'][$index] ?? '',
+            'tmp_name' => $files['tmp_name'][$index] ?? '',
+            'error' => $error,
+            'size' => $files['size'][$index] ?? 0,
+        ]);
+    }
+    return $saved;
+}

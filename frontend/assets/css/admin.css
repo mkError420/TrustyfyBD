@@ -447,6 +447,105 @@
   margin-bottom: 8px;
 }
 
+.admin-image-preview {
+  width: 72px;
+  height: 72px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.variant-admin-section {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #0b101b;
+}
+
+.variant-admin-section .panel-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.variant-admin-section .panel-heading h3 {
+  margin: 0 0 4px;
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+.variant-admin-section .panel-heading p,
+.variant-admin-section > small {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: 11px;
+}
+
+.variant-admin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.65fr) minmax(100px, 0.55fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.variant-remove {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  border-radius: 8px;
+  color: #fca5a5;
+  background: transparent;
+  font-size: 11px;
+}
+
+.variant-remove:hover {
+  background: var(--danger-soft);
+}
+
+.gallery-admin-list > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.gallery-admin-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gallery-admin-item {
+  width: 92px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b101b;
+}
+
+.gallery-admin-item img {
+  width: 78px;
+  height: 68px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.gallery-admin-item span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 9px;
+}
+
+.gallery-admin-item input {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--danger);
+}
+
 .admin-search {
   display: flex;
   gap: 10px;
@@ -632,6 +731,9 @@
   }
   .admin-form .wide {
     grid-column: auto;
+  }
+  .variant-admin-row {
+    grid-template-columns: 1fr 1fr;
   }
   .order-customer {
     grid-template-columns: 1fr;

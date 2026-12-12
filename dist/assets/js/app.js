@@ -13,7 +13,8 @@
       if (!button) return;
       const item = {
         id: button.dataset.id, name: button.dataset.name, price: button.dataset.price,
-        image: button.dataset.image, stock: button.dataset.stock
+        image: button.dataset.image, stock: button.dataset.stock,
+        variant_id: button.dataset.variantId || null, variant_name: button.dataset.variantName || ''
       };
       const quantityInput = document.querySelector('#product-quantity');
       const quantity = quantityInput ? Math.max(1, Number(quantityInput.value) || 1) : 1;

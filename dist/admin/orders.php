@@ -21,16 +21,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 && in_array($order['status'], ['Pending', 'Confirmed'], true)
                 && !(int)$order['stock_returned']
             ) {
-                $itemsQuery = $pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id=? AND product_id IS NOT NULL');
+                $itemsQuery = $pdo->prepare('SELECT product_id, variant_id, quantity FROM order_items WHERE order_id=? AND product_id IS NOT NULL');
                 $itemsQuery->execute([(int)($_POST['id'] ?? 0)]);
                 $restoreStock = $pdo->prepare('UPDATE products SET stock=stock+? WHERE id=?');
+                $restoreVariantStock = $pdo->prepare('UPDATE product_variants SET stock=stock+? WHERE id=? AND product_id=?');
                 foreach ($itemsQuery->fetchAll() as $item) {
+                    if ($item['variant_id'] !== null) {
+                        $restoreVariantStock->execute([(int)$item['quantity'], (int)$item['variant_id'], (int)$item['product_id']]);
+                        if ($restoreVariantStock->rowCount() > 0) continue;
+                    }
                     $restoreStock->execute([(int)$item['quantity'], (int)$item['product_id']]);
                 }
                 $update = $pdo->prepare('UPDATE orders SET status=?, stock_returned=1 WHERE id=?');
                 $update->execute([$status, (int)($_POST['id'] ?? 0)]);
             } elseif ($order['status'] === 'Cancelled' && $status !== 'Cancelled' && (int)$order['stock_returned']) {
-                $itemsQuery = $pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id=?');
+                $itemsQuery = $pdo->prepare('SELECT product_id, variant_id, quantity FROM order_items WHERE order_id=?');
                 $itemsQuery->execute([(int)($_POST['id'] ?? 0)]);
                 $items = $itemsQuery->fetchAll();
                 if (array_filter($items, static fn($item) => $item['product_id'] === null)) {
@@ -38,7 +43,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $productQuery = $pdo->prepare('SELECT stock FROM products WHERE id=? FOR UPDATE');
                 $decreaseStock = $pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');
+                $variantQuery = $pdo->prepare('SELECT stock FROM product_variants WHERE id=? AND product_id=? FOR UPDATE');
+                $decreaseVariantStock = $pdo->prepare('UPDATE product_variants SET stock=stock-? WHERE id=? AND product_id=?');
                 foreach ($items as $item) {
+                    if ($item['variant_id'] !== null) {
+                        $variantQuery->execute([(int)$item['variant_id'], (int)$item['product_id']]);
+                        $variant = $variantQuery->fetch();
+                        if (!$variant || (int)$variant['stock'] < (int)$item['quantity']) {
+                            throw new InvalidArgumentException('There is not enough stock to reopen this order.');
+                        }
+                        $decreaseVariantStock->execute([(int)$item['quantity'], (int)$item['variant_id'], (int)$item['product_id']]);
+                        continue;
+                    }
                     $productQuery->execute([(int)$item['product_id']]);
                     $product = $productQuery->fetch();
                     if (!$product || (int)$product['stock'] < (int)$item['quantity']) {

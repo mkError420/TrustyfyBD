@@ -41,7 +41,11 @@ The sample schema seeds four collections and two example products. Replace their
 4. Configure PHP's `backend/config/local.php` on the server or set database environment variables, create the initial admin using a CLI-capable host, and grant PHP write access to `backend/uploads/`.
 5. Test a product browse, a COD checkout, an order tracking lookup and the admin status workflow. Set the production HTTPS certificate before taking orders.
 
-The cart is kept in browser local storage for convenience. At checkout the server re-reads current product prices and stock, computes delivery from the saved site settings, and creates the order transactionally. Never treat browser cart prices as authoritative.
+### Updating an existing database
+
+Import `database/schema.sql` to create the product variation and gallery tables. Then run `database/migrate-product-variants.sql` once to add variation references to existing order items. Existing products continue to use their main image, price and stock until variations or gallery images are added in the admin.
+
+The cart is kept in browser local storage for convenience. The storefront uses an essential PHP session cookie and asks visitors to acknowledge cookie use; the preference is stored in a first-party cookie for up to 12 months. No advertising or analytics cookies are used. At checkout the server re-reads current product prices and stock, computes delivery from the saved site settings, and creates the order transactionally. Never treat browser cart prices as authoritative.
 
 ## Application map
 

@@ -20,11 +20,19 @@ try {
             json_response(['products' => []]);
         }
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $statement = db()->prepare("SELECT id, name, slug, price, stock, image_url FROM products WHERE is_active=1 AND id IN ($placeholders)");
+        $statement = db()->prepare("SELECT p.id, p.name, p.slug, p.image_url,
+            COALESCE((SELECT MIN(v.price) FROM product_variants v WHERE v.product_id=p.id), p.price) AS price,
+            CASE WHEN EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id=p.id)
+                THEN (SELECT COALESCE(SUM(v.stock),0) FROM product_variants v WHERE v.product_id=p.id)
+                ELSE p.stock END AS stock
+            FROM products p WHERE p.is_active=1 AND p.id IN ($placeholders)");
         $statement->execute($ids);
         $products = $statement->fetchAll();
+        $variants = db()->prepare('SELECT id, name, price, stock FROM product_variants WHERE product_id=? ORDER BY sort_order, id');
         foreach ($products as &$product) {
             $product['image_url'] = public_image_url($product['image_url']);
+            $variants->execute([$product['id']]);
+            $product['variants'] = $variants->fetchAll();
         }
         unset($product);
         json_response(['products' => $products]);

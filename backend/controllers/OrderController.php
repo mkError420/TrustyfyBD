@@ -31,8 +31,18 @@ function place_order(array $data): array
             if (!$id || !$quantity || $quantity < 1 || $quantity > 20) {
                 throw new InvalidArgumentException('One or more cart quantities are invalid.');
             }
-            $quantities[$id] = ($quantities[$id] ?? 0) + $quantity;
-            if ($quantities[$id] > 20) {
+            $variantRaw = $item['variant_id'] ?? null;
+            $variantId = $variantRaw === null || $variantRaw === '' ? null : filter_var($variantRaw, FILTER_VALIDATE_INT);
+            if ($variantId === false || ($variantId !== null && $variantId < 1)) {
+                throw new InvalidArgumentException('One or more product options are invalid.');
+            }
+            $key = $id . ':' . ($variantId ?: 0);
+            $quantities[$key] = [
+                'id' => $id,
+                'variant_id' => $variantId ?: null,
+                'quantity' => ($quantities[$key]['quantity'] ?? 0) + $quantity,
+            ];
+            if ($quantities[$key]['quantity'] > 20) {
                 throw new InvalidArgumentException('A product quantity cannot exceed 20.');
             }
         }
@@ -40,14 +50,33 @@ function place_order(array $data): array
         $normalized = [];
         $subtotal = 0.0;
         $productQuery = $pdo->prepare('SELECT id, name, price, stock FROM products WHERE id=? AND is_active=1 FOR UPDATE');
-        foreach ($quantities as $id => $quantity) {
-            $productQuery->execute([$id]);
+        $variantQuery = $pdo->prepare('SELECT id, name, price, stock FROM product_variants WHERE id=? AND product_id=? FOR UPDATE');
+        $hasVariants = $pdo->prepare('SELECT id FROM product_variants WHERE product_id=? LIMIT 1');
+        foreach ($quantities as $entry) {
+            $productQuery->execute([$entry['id']]);
             $product = $productQuery->fetch();
-            if (!$product || (int)$product['stock'] < $quantity) {
+            if (!$product) {
                 throw new InvalidArgumentException('A product is unavailable or no longer has enough stock.');
             }
-            $subtotal += (float)$product['price'] * $quantity;
-            $normalized[] = [$product, $quantity];
+            $variant = null;
+            if ($entry['variant_id']) {
+                $variantQuery->execute([$entry['variant_id'], $product['id']]);
+                $variant = $variantQuery->fetch();
+                if (!$variant || (int)$variant['stock'] < $entry['quantity']) {
+                    throw new InvalidArgumentException('The selected product option is unavailable or out of stock.');
+                }
+            } else {
+                $hasVariants->execute([$product['id']]);
+                if ($hasVariants->fetch()) {
+                    throw new InvalidArgumentException('Choose an option for each product before ordering.');
+                }
+                if ((int)$product['stock'] < $entry['quantity']) {
+                    throw new InvalidArgumentException('A product is unavailable or no longer has enough stock.');
+                }
+            }
+            $itemPrice = $variant ? (float)$variant['price'] : (float)$product['price'];
+            $subtotal += $itemPrice * $entry['quantity'];
+            $normalized[] = [$product, $variant, $itemPrice, $entry['quantity']];
         }
         $settings = site_settings();
         $delivery = (float)($zone === 'inside_dhaka' ? $settings['delivery_dhaka'] : $settings['delivery_outside']);
@@ -55,11 +84,17 @@ function place_order(array $data): array
         $insert = $pdo->prepare('INSERT INTO orders (order_code, customer_name, phone, address, delivery_zone, subtotal, delivery_fee, total, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $insert->execute([$code, $name, $phone, $address, $zone, $subtotal, $delivery, $subtotal + $delivery, 'COD']);
         $orderId = (int)$pdo->lastInsertId();
-        $line = $pdo->prepare('INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?)');
+        $line = $pdo->prepare('INSERT INTO order_items (order_id, product_id, variant_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?, ?)');
         $stock = $pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');
-        foreach ($normalized as [$product, $quantity]) {
-            $line->execute([$orderId, $product['id'], $product['name'], $product['price'], $quantity]);
-            $stock->execute([$quantity, $product['id']]);
+        $variantStock = $pdo->prepare('UPDATE product_variants SET stock=stock-? WHERE id=? AND product_id=?');
+        foreach ($normalized as [$product, $variant, $itemPrice, $quantity]) {
+            $itemName = $product['name'] . ($variant ? ' — ' . $variant['name'] : '');
+            $line->execute([$orderId, $product['id'], $variant['id'] ?? null, $itemName, $itemPrice, $quantity]);
+            if ($variant) {
+                $variantStock->execute([$quantity, $variant['id'], $product['id']]);
+            } else {
+                $stock->execute([$quantity, $product['id']]);
+            }
         }
         $pdo->commit();
         return ['order_code' => $code, 'total' => $subtotal + $delivery, 'delivery_fee' => $delivery];

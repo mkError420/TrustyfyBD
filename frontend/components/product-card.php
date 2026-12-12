@@ -5,6 +5,7 @@ $price = (float)($cardProduct['price'] ?? 0);
 $compareAt = !empty($cardProduct['compare_at_price']) ? (float)$cardProduct['compare_at_price'] : 0;
 $discountPercent = ($compareAt > $price && $compareAt > 0) ? (int)round((($compareAt - $price) / $compareAt) * 100) : 0;
 $stock = (int)($cardProduct['stock'] ?? 0);
+$hasVariants = !empty($cardProduct['has_variants']);
 ?>
 <article class="product-card">
   <a class="product-image" href="<?= e($productHref) ?>">
@@ -34,6 +35,9 @@ $stock = (int)($cardProduct['stock'] ?? 0);
         <del>৳<?= number_format($compareAt) ?></del>
       <?php endif; ?>
     </div>
+    <?php if ($hasVariants): ?>
+      <a class="button button-outline" href="<?= e($productHref) ?>">Choose options</a>
+    <?php else: ?>
     <button
       class="button button-outline add-to-cart"
       type="button"
@@ -43,6 +47,7 @@ $stock = (int)($cardProduct['stock'] ?? 0);
       data-price="<?= e((string)$cardProduct['price']) ?>"
       data-image="<?= e(public_image_url($cardProduct['image_url'] ?? null)) ?>"
       data-stock="<?= $stock ?>"
-    ><?= $stock > 0 ? 'Add to cart' : 'Out of stock' ?></button>
+    ><?= $stock > 0 ? 'Add to bag' : 'Out of stock' ?></button>
+    <?php endif; ?>
   </div>
 </article>

@@ -48,6 +48,7 @@ copy_tree($root . '/frontend/admin', $dist . '/admin');
 copy_tree($root . '/backend', $dist . '/backend');
 if (!mkdir($dist . '/database', 0755, true) && !is_dir($dist . '/database')) throw new RuntimeException('Unable to create dist database directory.');
 if (!copy($root . '/database/schema.sql', $dist . '/database/schema.sql')) throw new RuntimeException('Unable to copy database schema.');
+if (!copy($root . '/database/migrate-product-variants.sql', $dist . '/database/migrate-product-variants.sql')) throw new RuntimeException('Unable to copy database migration.');
 if (!mkdir($dist . '/scripts', 0755, true) && !is_dir($dist . '/scripts')) throw new RuntimeException('Unable to create dist scripts directory.');
 if (!copy($root . '/scripts/create-admin.php', $dist . '/scripts/create-admin.php')) throw new RuntimeException('Unable to copy administrator setup command.');
 

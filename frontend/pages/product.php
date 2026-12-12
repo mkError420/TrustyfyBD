@@ -13,13 +13,23 @@ $pageTitle = $product['name'];
 $pageDescription = $product['short_description'];
 $related = find_products(['category' => $product['category_slug'], 'limit' => 4]);
 $related = array_values(array_filter($related, static fn($item) => (int)$item['id'] !== (int)$product['id']));
-$price = (float)$product['price'];
+$variants = $product['variants'] ?? [];
+$selectedVariant = null;
+foreach ($variants as $variant) {
+    if ((int)$variant['stock'] > 0) {
+        $selectedVariant = $variant;
+        break;
+    }
+}
+$selectedVariant = $selectedVariant ?? ($variants[0] ?? null);
+$price = $selectedVariant ? (float)$selectedVariant['price'] : (float)$product['price'];
+$stock = $selectedVariant ? (int)$selectedVariant['stock'] : (int)$product['stock'];
 $compareAt = !empty($product['compare_at_price']) ? (float)$product['compare_at_price'] : 0;
 $savings = ($compareAt > $price) ? $compareAt - $price : 0;
 require dirname(__DIR__) . '/components/header.php';
 $origin = site_origin();
 $canonical = $origin . app_url('product.php?slug=' . rawurlencode($product['slug']));
-echo json_ld(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product['name'], 'image' => [public_image_url($product['image_url'])], 'description' => $product['short_description'], 'sku' => (string)$product['id'], 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => number_format($price, 2, '.', ''), 'availability' => (int)$product['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => $canonical]]);
+echo json_ld(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product['name'], 'image' => array_map('public_image_url', $product['gallery_images']), 'description' => $product['short_description'], 'sku' => (string)$product['id'], 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => number_format((float)$product['price'], 2, '.', ''), 'availability' => (int)$product['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => $canonical]]);
 echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $origin . app_url('index.php')],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $origin . app_url('shop.php')],
@@ -27,13 +37,22 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
 ]]);
 ?>
 <section class="container product-detail section">
-  <div class="product-main-image">
-    <?php if ($savings > 0): ?>
-      <div class="card-badges">
-        <span class="sale-tag">Save ৳<?= number_format($savings) ?></span>
+  <div class="product-gallery">
+    <div class="product-main-image">
+      <?php if ($savings > 0): ?>
+        <div class="card-badges"><span class="sale-tag">Save ৳<?= number_format($savings) ?></span></div>
+      <?php endif; ?>
+      <img id="product-gallery-main" src="<?= e(public_image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" width="900" height="900">
+    </div>
+    <?php if (count($product['gallery_images']) > 1): ?>
+      <div class="product-thumbnails" aria-label="Product photos">
+        <?php foreach ($product['gallery_images'] as $imageIndex => $galleryImage): ?>
+          <button type="button" class="product-thumbnail<?= $imageIndex === 0 ? ' is-selected' : '' ?>" data-gallery-image="<?= e(public_image_url($galleryImage)) ?>" aria-label="Show product photo <?= $imageIndex + 1 ?>" aria-pressed="<?= $imageIndex === 0 ? 'true' : 'false' ?>">
+            <img src="<?= e(public_image_url($galleryImage)) ?>" alt="" loading="lazy">
+          </button>
+        <?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <img src="<?= e(public_image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" width="900" height="900">
   </div>
   <div class="product-info">
     <div class="breadcrumbs">
@@ -45,28 +64,42 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
     <h1><?= e($product['name']) ?></h1>
     <p class="detail-short"><?= e($product['short_description']) ?></p>
     <div class="detail-price">
-      <strong>৳<?= number_format($price) ?></strong>
+      <strong id="product-price" data-price="<?= e((string)$price) ?>" data-compare-at="<?= e((string)$compareAt) ?>">৳<?= number_format($price) ?></strong>
       <?php if ($compareAt > $price): ?>
         <del>৳<?= number_format($compareAt) ?></del>
         <span class="save-badge">Save ৳<?= number_format($savings) ?></span>
       <?php endif; ?>
     </div>
-    <p class="<?= (int)$product['stock'] > 0 ? 'stock-available' : 'stock-empty' ?>">
-      <?= (int)$product['stock'] > 0 ? '✓ In stock (' . (int)$product['stock'] . ' available) — ready to ship' : 'Currently out of stock' ?>
+    <?php if ($variants): ?>
+      <label class="variant-picker" for="product-variant">Choose an option
+        <select id="product-variant">
+          <?php foreach ($variants as $variant): ?>
+            <option value="<?= (int)$variant['id'] ?>" data-price="<?= e((string)$variant['price']) ?>" data-stock="<?= (int)$variant['stock'] ?>" data-name="<?= e($variant['name']) ?>" <?= (int)$variant['id'] === (int)$selectedVariant['id'] ? 'selected' : '' ?>>
+              <?= e($variant['name']) ?> · ৳<?= number_format((float)$variant['price']) ?><?= (int)$variant['stock'] < 1 ? ' · Sold out' : '' ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    <?php endif; ?>
+    <p id="product-stock" class="<?= $stock > 0 ? 'stock-available' : 'stock-empty' ?>">
+      <?= $stock > 0 ? '✓ In stock (' . $stock . ' available) — ready to ship' : 'Currently out of stock' ?>
     </p>
-    <?php if ((int)$product['stock'] > 0): ?>
+    <?php if ($stock > 0 || $variants): ?>
       <div class="buy-row">
         <label for="product-quantity">Quantity</label>
-        <input id="product-quantity" type="number" min="1" max="<?= min(20, (int)$product['stock']) ?>" value="1">
+        <input id="product-quantity" type="number" min="1" max="<?= max(1, min(20, $stock)) ?>" value="1">
         <button
           class="button button-primary add-to-cart"
           type="button"
+          <?= $stock < 1 ? 'disabled' : '' ?>
           data-id="<?= (int)$product['id'] ?>"
           data-name="<?= e($product['name']) ?>"
-          data-price="<?= e((string)$product['price']) ?>"
+          data-variant-id="<?= $selectedVariant ? (int)$selectedVariant['id'] : '' ?>"
+          data-variant-name="<?= e($selectedVariant['name'] ?? '') ?>"
+          data-price="<?= e((string)$price) ?>"
           data-image="<?= e(public_image_url($product['image_url'])) ?>"
-          data-stock="<?= (int)$product['stock'] ?>"
-        >Add to cart</button>
+          data-stock="<?= $stock ?>"
+        ><?= $stock > 0 ? 'Add to bag' : 'Sold out' ?></button>
       </div>
     <?php endif; ?>
     <div class="product-description">

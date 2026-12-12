@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 function product_filter_sql(array $filters): array
 {
+    $price = '(SELECT MIN(pv.price) FROM product_variants pv WHERE pv.product_id=p.id)';
+    $stock = '(SELECT COALESCE(SUM(pv.stock),0) FROM product_variants pv WHERE pv.product_id=p.id)';
     $where = ['p.is_active = 1'];
     $params = [];
     if (!empty($filters['q'])) {
@@ -18,17 +20,17 @@ function product_filter_sql(array $filters): array
         $where[] = 'p.is_featured = 1';
     }
     if (!empty($filters['in_stock'])) {
-        $where[] = 'p.stock > 0';
+        $where[] = '(CASE WHEN EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) THEN ' . $stock . ' ELSE p.stock END) > 0';
     }
     if (!empty($filters['on_sale'])) {
-        $where[] = 'p.compare_at_price IS NOT NULL AND p.compare_at_price > p.price';
+        $where[] = 'p.compare_at_price IS NOT NULL AND p.compare_at_price > COALESCE(' . $price . ', p.price)';
     }
     if (isset($filters['min']) && $filters['min'] !== '') {
-        $where[] = 'p.price >= :min';
+        $where[] = 'COALESCE(' . $price . ', p.price) >= :min';
         $params['min'] = max(0, (float)$filters['min']);
     }
     if (isset($filters['max']) && $filters['max'] !== '') {
-        $where[] = 'p.price <= :max';
+        $where[] = 'COALESCE(' . $price . ', p.price) <= :max';
         $params['max'] = max(0, (float)$filters['max']);
     }
     return [implode(' AND ', $where), $params];
@@ -37,15 +39,24 @@ function product_filter_sql(array $filters): array
 function find_products(array $filters = []): array
 {
     [$whereSql, $params] = product_filter_sql($filters);
-    $sorts = ['newest' => 'p.created_at DESC', 'price_asc' => 'p.price ASC', 'price_desc' => 'p.price DESC'];
+    $price = 'COALESCE((SELECT MIN(pv.price) FROM product_variants pv WHERE pv.product_id=p.id), p.price)';
+    $stock = 'CASE WHEN EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) THEN (SELECT COALESCE(SUM(pv.stock),0) FROM product_variants pv WHERE pv.product_id=p.id) ELSE p.stock END';
+    $sorts = ['newest' => 'p.created_at DESC', 'price_asc' => $price . ' ASC', 'price_desc' => $price . ' DESC'];
     $sort = $sorts[$filters['sort'] ?? 'newest'] ?? $sorts['newest'];
     $limit = min(48, max(1, (int)($filters['limit'] ?? 12)));
     $page = max(1, (int)($filters['page'] ?? 1));
     $offset = ($page - 1) * $limit;
-    $sql = 'SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ' . $whereSql . " ORDER BY $sort LIMIT $limit OFFSET $offset";
+    $sql = 'SELECT p.*, ' . $price . ' AS available_price, ' . $stock . ' AS available_stock, EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) AS has_variants, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ' . $whereSql . " ORDER BY $sort LIMIT $limit OFFSET $offset";
     $statement = db()->prepare($sql);
     $statement->execute($params);
-    return $statement->fetchAll();
+    $products = $statement->fetchAll();
+    foreach ($products as &$product) {
+        $product['price'] = $product['available_price'];
+        $product['stock'] = $product['available_stock'];
+        unset($product['available_price'], $product['available_stock']);
+    }
+    unset($product);
+    return $products;
 }
 
 function find_product(string $slug): ?array
@@ -53,7 +64,23 @@ function find_product(string $slug): ?array
     $statement = db()->prepare('SELECT p.*, c.name AS category_name, c.slug AS category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug = ? AND p.is_active = 1 LIMIT 1');
     $statement->execute([$slug]);
     $product = $statement->fetch();
-    return $product ?: null;
+    if (!$product) {
+        return null;
+    }
+    $variants = db()->prepare('SELECT id, name, price, stock FROM product_variants WHERE product_id=? ORDER BY sort_order, id');
+    $variants->execute([$product['id']]);
+    $product['variants'] = $variants->fetchAll();
+    if ($product['variants']) {
+        $product['price'] = min(array_map(static fn($variant) => (float)$variant['price'], $product['variants']));
+        $product['stock'] = array_sum(array_map(static fn($variant) => (int)$variant['stock'], $product['variants']));
+    }
+    $images = db()->prepare('SELECT image_url FROM product_images WHERE product_id=? ORDER BY sort_order, id');
+    $images->execute([$product['id']]);
+    $product['gallery_images'] = array_merge(
+        $product['image_url'] ? [$product['image_url']] : [],
+        array_column($images->fetchAll(), 'image_url')
+    );
+    return $product;
 }
 
 function product_count(array $filters = []): int
