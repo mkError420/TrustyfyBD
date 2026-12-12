@@ -1,0 +1,54 @@
+# TrustifyBD
+
+A mobile-first PHP/MySQL storefront and protected store-admin area built with vanilla JavaScript and modular CSS. The cPanel package is generated in `dist/`.
+
+## Requirements
+
+- PHP 8.1+ with PDO MySQL, Fileinfo and JSON extensions
+- MySQL 5.7+ or MariaDB 10.3+
+- Apache with `mod_rewrite` (optional; clean product paths and the sitemap rewrite use it)
+
+## Local setup
+
+1. Create a MySQL database and user, then import the schema:
+
+   ```sh
+   mysql -u YOUR_DB_USER -p YOUR_DB_NAME < database/schema.sql
+   ```
+
+   Or select the database in phpMyAdmin and import `database/schema.sql`.
+2. Copy `backend/config/local.php.example` to `backend/config/local.php` and enter the local database host, name, user and password. Alternatively set `DB_HOST`, `DB_NAME`, `DB_USER` and `DB_PASS` in the PHP process environment. Environment values take precedence.
+3. Create the first admin user from a terminal. Use a unique password of at least 12 characters:
+
+   ```sh
+   php scripts/create-admin.php admin@example.com 'a-long-unique-password'
+   ```
+4. Start the PHP development server from the project root:
+
+   ```sh
+   php -S 127.0.0.1:8000
+   ```
+
+   Open `http://127.0.0.1:8000`. Admin sign-in is at `/admin/login.php`.
+
+The sample schema seeds four collections and two example products. Replace their descriptions, prices and images before opening the store to customers. Product uploads are stored in `backend/uploads/products`; ensure that directory is writable by PHP in production. PHP execution in uploads is denied by its `.htaccess`.
+
+## Build and cPanel deployment
+
+1. Configure and import the production database as above. Keep database credentials out of the web root where possible; use environment variables on the host. If that is unavailable, create `backend/config/local.php` on the server from the example and do not publish or commit it.
+2. Run `php scripts/build-dist.php`. The script recreates `dist/` with public pages, assets, APIs, backend code, uploads protection, and the SQL schema. Do not edit `dist/` by hand; rebuild after source changes.
+3. Upload the **contents** of `dist/` to the intended cPanel `public_html` directory. Preserve `.htaccess`. In cPanel, create and select the database before importing `database/schema.sql`; the schema deliberately does not create a database.
+4. Configure PHP's `backend/config/local.php` on the server or set database environment variables, create the initial admin using a CLI-capable host, and grant PHP write access to `backend/uploads/`.
+5. Test a product browse, a COD checkout, an order tracking lookup and the admin status workflow. Set the production HTTPS certificate before taking orders.
+
+The cart is kept in browser local storage for convenience. At checkout the server re-reads current product prices and stock, computes delivery from the saved site settings, and creates the order transactionally. Never treat browser cart prices as authoritative.
+
+## Application map
+
+- `frontend/pages/`, `frontend/components/`, `frontend/assets/` — public PHP views, reusable markup, CSS and JavaScript
+- `frontend/admin/` — protected admin views
+- `backend/config/`, `backend/controllers/`, `backend/helpers/`, `backend/api/` — PDO, session/CSRF, request validation, uploads, data access and JSON endpoints
+- `database/schema.sql` — indexed InnoDB tables and starter content
+- `scripts/build-dist.php` — production package export
+
+The storefront exposes dynamic titles, description/OpenGraph metadata, Product and BreadcrumbList JSON-LD, `robots.txt` and a generated sitemap at `/sitemap.xml`. An Apache rewrite also enables `/product/{slug}` URLs.
