@@ -5,11 +5,11 @@
     <div>
       <a class="brand footer-brand" href="<?= e(app_url('index.php')) ?>">
         <?php if ($footerSettings['site_logo_url'] !== ''): ?>
-          <img class="brand-logo" src="<?= e(public_image_url($footerSettings['site_logo_url'])) ?>" alt="<?= e($footerSettings['brand_name']) ?>">
+          <img class="brand-logo-full" src="<?= e(public_image_url($footerSettings['site_logo_url'])) ?>" alt="<?= e($footerSettings['brand_name']) ?>">
         <?php else: ?>
           <span class="brand-mark"><?= e(strtoupper(substr(trim((string)$footerSettings['brand_name']), 0, 1) ?: 'T')) ?></span>
+          <span><?= e($footerSettings['brand_name']) ?><small><?= e($footerSettings['tagline']) ?></small></span>
         <?php endif; ?>
-        <span><?= e($footerSettings['brand_name']) ?><small><?= e($footerSettings['tagline']) ?></small></span>
       </a>
       <p>Curated everyday essentials, smart gadgets, and thoughtful gifts delivered across Bangladesh with Cash on Delivery.</p>
       <?php if ($footerSettings['social_facebook'] !== '' || $footerSettings['social_instagram'] !== '' || $footerSettings['social_youtube'] !== ''): ?>

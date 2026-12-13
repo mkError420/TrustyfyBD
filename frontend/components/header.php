@@ -40,11 +40,11 @@ $navCategories = array_slice(find_categories(), 0, 5);
   <div class="container header-row">
     <a class="brand" href="<?= e(app_url('index.php')) ?>" aria-label="<?= e($settings['brand_name']) ?> home">
       <?php if ($settings['site_logo_url'] !== ''): ?>
-        <img class="brand-logo" src="<?= e(public_image_url($settings['site_logo_url'])) ?>" alt="<?= e($settings['brand_name']) ?>">
+        <img class="brand-logo-full" src="<?= e(public_image_url($settings['site_logo_url'])) ?>" alt="<?= e($settings['brand_name']) ?>">
       <?php else: ?>
         <span class="brand-mark"><?= e(strtoupper(substr(trim((string)$settings['brand_name']), 0, 1) ?: 'T')) ?></span>
+        <span><?= e($settings['brand_name']) ?><small><?= e($settings['tagline']) ?></small></span>
       <?php endif; ?>
-      <span><?= e($settings['brand_name']) ?><small><?= e($settings['tagline']) ?></small></span>
     </a>
     <form class="header-search" action="<?= e(app_url('shop.php')) ?>" method="get" role="search" data-shop-url="<?= e(app_url('shop.php')) ?>">
       <label class="sr-only" for="site-search">Search products</label>
