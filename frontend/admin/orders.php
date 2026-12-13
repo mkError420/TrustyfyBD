@@ -749,8 +749,8 @@ admin_header('Orders');
       </table>
     </div>
     <div class="summary-row">
-      <span>Subtotal + delivery</span>
-      <strong>৳<?= number_format((float)$selected['subtotal']) ?> + ৳<?= number_format((float)$selected['delivery_fee']) ?> = ৳<?= number_format((float)$selected['total']) ?></strong>
+      <span>Subtotal<?= !empty($selected['discount_amount']) && (float)$selected['discount_amount'] > 0 ? ' − discount' . (!empty($selected['coupon_code']) ? ' (' . e($selected['coupon_code']) . ')' : '') : '' ?> + delivery</span>
+      <strong>৳<?= number_format((float)$selected['subtotal']) ?><?php if (!empty($selected['discount_amount']) && (float)$selected['discount_amount'] > 0): ?> − ৳<?= number_format((float)$selected['discount_amount']) ?><?php endif; ?> + ৳<?= number_format((float)$selected['delivery_fee']) ?> = ৳<?= number_format((float)$selected['total']) ?></strong>
     </div>
     <form class="status-form" method="post">
       <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">

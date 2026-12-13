@@ -38,6 +38,11 @@ try {
         json_response(['products' => $products]);
     }
     $products = find_products($filters);
+    foreach ($products as &$product) {
+        $product['image_url'] = public_image_url((string)$product['image_url']);
+        $product['url'] = app_url('product.php?slug=' . rawurlencode((string)$product['slug']));
+    }
+    unset($product);
     json_response(['products' => $products, 'total' => product_count($filters)]);
 } catch (Throwable $exception) {
     error_log($exception->getMessage());

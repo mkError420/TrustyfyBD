@@ -13,6 +13,7 @@ function place_order(array $data, int $customerId): array
     }
 
     $pdo = db();
+    ensure_coupon_schema($pdo);
     $pdo->beginTransaction();
     try {
         $customerQuery = $pdo->prepare('SELECT id, name, phone, address FROM customers WHERE id=? FOR UPDATE');
@@ -87,9 +88,28 @@ function place_order(array $data, int $customerId): array
         }
         $settings = site_settings();
         $delivery = (float)($zone === 'inside_dhaka' ? $settings['delivery_dhaka'] : $settings['delivery_outside']);
+
+        $couponCode = null;
+        $discountAmount = 0.0;
+        $rawCoupon = trim((string)($data['coupon_code'] ?? ''));
+        if ($rawCoupon !== '') {
+            $couponItems = array_map(
+                static fn($entry) => [
+                    'product_id' => (int)$entry[0]['id'],
+                    'line_total' => (float)$entry[2] * (int)$entry[3],
+                ],
+                $normalized
+            );
+            $evaluated = evaluate_coupon_for_items($pdo, $rawCoupon, $couponItems, true);
+            $couponCode = $evaluated['code'];
+            $discountAmount = $evaluated['discount'];
+            $pdo->prepare('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?')->execute([(int)$evaluated['coupon']['id']]);
+        }
+
+        $total = max(0.0, $subtotal - $discountAmount) + $delivery;
         $code = 'TB' . date('ymd') . strtoupper(bin2hex(random_bytes(3)));
-        $insert = $pdo->prepare('INSERT INTO orders (order_code, customer_id, customer_name, phone, address, delivery_zone, subtotal, delivery_fee, total, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $insert->execute([$code, $customerId, $name, $phone, $address, $zone, $subtotal, $delivery, $subtotal + $delivery, 'COD']);
+        $insert = $pdo->prepare('INSERT INTO orders (order_code, customer_id, customer_name, phone, address, delivery_zone, subtotal, discount_amount, delivery_fee, total, coupon_code, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $insert->execute([$code, $customerId, $name, $phone, $address, $zone, $subtotal, $discountAmount, $delivery, $total, $couponCode, 'COD']);
         $orderId = (int)$pdo->lastInsertId();
         $line = $pdo->prepare('INSERT INTO order_items (order_id, product_id, variant_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?, ?)');
         $stock = $pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');
@@ -104,7 +124,7 @@ function place_order(array $data, int $customerId): array
             }
         }
         $pdo->commit();
-        return ['order_code' => $code, 'total' => $subtotal + $delivery, 'delivery_fee' => $delivery];
+        return ['order_code' => $code, 'total' => $total, 'delivery_fee' => $delivery, 'discount' => $discountAmount, 'coupon_code' => $couponCode];
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

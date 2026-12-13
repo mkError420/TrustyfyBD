@@ -39,13 +39,18 @@ $navCategories = array_slice(find_categories(), 0, 5);
 <header class="site-header">
   <div class="container header-row">
     <a class="brand" href="<?= e(app_url('index.php')) ?>" aria-label="<?= e($settings['brand_name']) ?> home">
-      <span class="brand-mark">T</span>
+      <?php if ($settings['site_logo_url'] !== ''): ?>
+        <img class="brand-logo" src="<?= e(public_image_url($settings['site_logo_url'])) ?>" alt="<?= e($settings['brand_name']) ?>">
+      <?php else: ?>
+        <span class="brand-mark"><?= e(strtoupper(substr(trim((string)$settings['brand_name']), 0, 1) ?: 'T')) ?></span>
+      <?php endif; ?>
       <span><?= e($settings['brand_name']) ?><small><?= e($settings['tagline']) ?></small></span>
     </a>
-    <form class="header-search" action="<?= e(app_url('shop.php')) ?>" method="get" role="search">
+    <form class="header-search" action="<?= e(app_url('shop.php')) ?>" method="get" role="search" data-shop-url="<?= e(app_url('shop.php')) ?>">
       <label class="sr-only" for="site-search">Search products</label>
-      <input id="site-search" name="q" type="search" placeholder="Search gadgets, accessories, gifts..." value="<?= e((string)($_GET['q'] ?? '')) ?>">
+      <input id="site-search" name="q" type="search" autocomplete="off" placeholder="Search gadgets, accessories, gifts..." value="<?= e((string)($_GET['q'] ?? '')) ?>">
       <button type="submit" aria-label="Search">⌕</button>
+      <div class="search-results-dropdown" data-search-results hidden role="listbox" aria-label="Matching products"></div>
     </form>
     <div class="header-actions">
       <a class="header-link-pill" href="<?= e(app_url('track-order.php')) ?>">Track order</a>

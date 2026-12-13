@@ -23,7 +23,82 @@
     async function initCheckout() {
       const form = document.querySelector('#checkout-form');
       const message = document.querySelector('#checkout-message');
+      const couponInput = document.querySelector('#coupon-code');
+      const applyCouponBtn = document.querySelector('#apply-coupon-btn');
+      const removeCouponBtn = document.querySelector('#remove-coupon-btn');
+      const couponMessage = document.querySelector('#coupon-message');
+      const discountRow = document.querySelector('#checkout-discount-row');
+      const couponLabel = document.querySelector('#checkout-coupon-label');
+      const discountAmountNode = document.querySelector('#checkout-discount');
       let items = [];
+      let appliedCoupon = null;
+
+      function setCouponFeedback(text, isError) {
+        if (!couponMessage) return;
+        couponMessage.textContent = text;
+        couponMessage.className = 'coupon-message ' + (text ? (isError ? 'is-error' : 'is-success') : '');
+      }
+
+      function clearCoupon(feedbackText, isError) {
+        appliedCoupon = null;
+        if (couponInput) couponInput.readOnly = false;
+        if (applyCouponBtn) applyCouponBtn.hidden = false;
+        if (removeCouponBtn) removeCouponBtn.hidden = true;
+        if (feedbackText !== undefined) setCouponFeedback(feedbackText, Boolean(isError));
+        updateTotals();
+      }
+
+      async function applyCoupon(codeToApply) {
+        const code = (codeToApply !== undefined ? codeToApply : (couponInput ? couponInput.value : '')).trim().toUpperCase();
+        if (!code) {
+          clearCoupon('Enter a coupon code first.', true);
+          return;
+        }
+        if (!items.length) {
+          clearCoupon('Your cart is empty.', true);
+          return;
+        }
+        if (applyCouponBtn) applyCouponBtn.disabled = true;
+        setCouponFeedback('Checking coupon…', false);
+        try {
+          const res = await TrustifyApi.post(window.TRUSTIFY.couponsApi, {
+            code: code,
+            items: items.map((item) => ({ id: item.id, variant_id: item.variant_id, quantity: item.quantity }))
+          });
+          appliedCoupon = { code: res.code, discount: Number(res.discount || 0) };
+          if (couponInput) {
+            couponInput.value = res.code;
+            couponInput.readOnly = true;
+          }
+          if (applyCouponBtn) applyCouponBtn.hidden = true;
+          if (removeCouponBtn) removeCouponBtn.hidden = false;
+          setCouponFeedback(res.message || ('Coupon ' + res.code + ' applied.'), false);
+          updateTotals();
+        } catch (error) {
+          clearCoupon(error.message, true);
+        } finally {
+          if (applyCouponBtn) applyCouponBtn.disabled = false;
+        }
+      }
+
+      if (applyCouponBtn) {
+        applyCouponBtn.addEventListener('click', () => applyCoupon());
+      }
+      if (removeCouponBtn) {
+        removeCouponBtn.addEventListener('click', () => {
+          if (couponInput) couponInput.value = '';
+          clearCoupon('', false);
+        });
+      }
+      if (couponInput) {
+        couponInput.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (!appliedCoupon) applyCoupon();
+          }
+        });
+      }
+
       async function refresh() {
         try {
           items = await TrustifyCart.products();
@@ -31,9 +106,14 @@
           if (!items.length) {
             checkoutNode.innerHTML = '<p>Your cart is empty. <a href="shop.php">Browse the shop</a>.</p>';
             form.querySelector('[type=submit]').disabled = true;
+            clearCoupon('', false);
           } else {
             checkoutNode.innerHTML = items.map((item) => '<div class="checkout-item"><img src="' + escapeHtml(imageUrl(item.image_url)) + '" alt=""><span class="checkout-item-name">' + escapeHtml(item.name) + (item.variant_name ? ' · ' + escapeHtml(item.variant_name) : '') + ' × ' + item.quantity + '</span><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong></div>').join('');
             form.querySelector('[type=submit]').disabled = false;
+            if (appliedCoupon) {
+              await applyCoupon(appliedCoupon.code);
+              return;
+            }
           }
           updateTotals();
         } catch (error) {
@@ -43,10 +123,20 @@
       }
       function updateTotals() {
         const subtotal = items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+        const discount = appliedCoupon ? Math.min(subtotal, Number(appliedCoupon.discount || 0)) : 0;
         const fee = Number(window.TRUSTIFY.delivery[document.querySelector('#delivery-zone').value]);
         document.querySelector('#checkout-subtotal').textContent = money(subtotal);
+        if (discountRow && couponLabel && discountAmountNode) {
+          if (discount > 0 && appliedCoupon) {
+            discountRow.hidden = false;
+            couponLabel.textContent = appliedCoupon.code;
+            discountAmountNode.textContent = '-' + money(discount);
+          } else {
+            discountRow.hidden = true;
+          }
+        }
         document.querySelector('#checkout-delivery').textContent = money(fee);
-        document.querySelector('#checkout-total').textContent = money(subtotal + fee);
+        document.querySelector('#checkout-total').textContent = money(Math.max(0, subtotal - discount) + fee);
       }
       document.querySelector('#delivery-zone').addEventListener('change', updateTotals);
       window.addEventListener('trustify:cart-updated', refresh);
@@ -58,6 +148,7 @@
         message.textContent = '';
         try {
           const payload = Object.fromEntries(new FormData(form).entries());
+          payload.coupon_code = appliedCoupon ? appliedCoupon.code : '';
           payload.items = items.map((item) => ({ id: item.id, variant_id: item.variant_id, quantity: item.quantity }));
           const result = await TrustifyApi.post(window.TRUSTIFY.ordersApi, payload);
           TrustifyCart.write([]);

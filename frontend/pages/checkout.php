@@ -31,6 +31,15 @@ require dirname(__DIR__) . '/components/header.php';
     </div>
     <div class="form-grid">
       <label class="form-field">Delivery area<select name="delivery_zone" id="delivery-zone"><option value="inside_dhaka">Inside Dhaka</option><option value="outside_dhaka">Outside Dhaka</option></select></label>
+      <div class="form-field coupon-field">
+        <label for="coupon-code">Coupon code (optional)</label>
+        <div class="coupon-row">
+          <input id="coupon-code" name="coupon_code" type="text" maxlength="40" placeholder="Enter coupon code" autocomplete="off">
+          <button class="button button-outline" type="button" id="apply-coupon-btn">Apply</button>
+          <button class="button button-ghost" type="button" id="remove-coupon-btn" hidden>Remove</button>
+        </div>
+        <small id="coupon-message" class="coupon-message" role="status"></small>
+      </div>
     </div>
     <div class="payment-choice">
       <span class="payment-icon">৳</span>
@@ -44,6 +53,7 @@ require dirname(__DIR__) . '/components/header.php';
     <h2>Your order</h2>
     <div id="checkout-items" class="checkout-items">Loading cart…</div>
     <div class="summary-row"><span>Subtotal</span><strong id="checkout-subtotal">৳0</strong></div>
+    <div class="summary-row coupon-discount-row" id="checkout-discount-row" hidden><span>Discount (<span id="checkout-coupon-label"></span>)</span><strong id="checkout-discount">-৳0</strong></div>
     <div class="summary-row"><span>Delivery</span><strong id="checkout-delivery">৳70</strong></div>
     <div class="summary-row summary-total"><span>Total</span><strong id="checkout-total">৳70</strong></div>
     <p class="summary-note">Final availability and pricing are verified securely when you place your order.</p>

@@ -93,6 +93,9 @@ admin_header('Invoice ' . $order['order_code']);
 
   <section class="invoice-totals" aria-label="Invoice totals">
     <div><span>Subtotal</span><strong>৳<?= number_format((float)$order['subtotal'], 2) ?></strong></div>
+    <?php if (!empty($order['discount_amount']) && (float)$order['discount_amount'] > 0): ?>
+      <div><span>Discount<?= !empty($order['coupon_code']) ? ' (' . e($order['coupon_code']) . ')' : '' ?></span><strong>-৳<?= number_format((float)$order['discount_amount'], 2) ?></strong></div>
+    <?php endif; ?>
     <div><span>Delivery</span><strong>৳<?= number_format((float)$order['delivery_fee'], 2) ?></strong></div>
     <div class="invoice-grand-total"><span>Total</span><strong>৳<?= number_format((float)$order['total'], 2) ?></strong></div>
   </section>

@@ -13,6 +13,7 @@ require_once __DIR__ . '/helpers/upload.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
+require_once __DIR__ . '/controllers/CouponController.php';
 require_once __DIR__ . '/controllers/CustomerController.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -39,6 +40,10 @@ function site_settings(): array
         'delivery_dhaka' => APP_DEFAULT_DHAKA_DELIVERY,
         'delivery_outside' => APP_DEFAULT_OUTSIDE_DELIVERY,
         'seo_description' => 'Discover useful gadgets, fashion, travel and lifestyle essentials at TrustifyBD.',
+        'site_logo_url' => '',
+        'social_facebook' => '',
+        'social_instagram' => '',
+        'social_youtube' => '',
     ];
     $rows = db()->query('SELECT setting_key, setting_value FROM settings')->fetchAll();
     foreach ($rows as $row) {
@@ -86,5 +91,39 @@ function about_page_data(): array
     }
     $decodedFaqs = json_decode($data['about_faqs'], true);
     $data['faqs'] = is_array($decodedFaqs) ? array_values(array_filter($decodedFaqs, static fn($row) => is_array($row) && trim((string)($row['q'] ?? '')) !== '' && trim((string)($row['a'] ?? '')) !== '')) : [];
+    return $data;
+}
+
+function hero_section_defaults(): array
+{
+    return [
+        'hero_eyebrow' => 'A little more thought in the everyday',
+        'hero_title' => "Good things,\nchosen well.",
+        'hero_subtitle' => 'Useful pieces for home, travel and all the in-between. We look for the things you’ll reach for again and again — at prices that feel right.',
+        'hero_cta_label' => 'Find your next favourite',
+        'hero_cta_url' => 'shop.php',
+        'hero_secondary_label' => 'A note about us',
+        'hero_secondary_url' => 'about.php',
+        'hero_meta_1_num' => '01',
+        'hero_meta_1_text' => 'Chosen with care',
+        'hero_meta_2_num' => '02',
+        'hero_meta_2_text' => 'Delivered nationwide',
+        'hero_autoplay_ms' => '4500',
+        'hero_slides' => '[]',
+    ];
+}
+
+function hero_section_data(): array
+{
+    $defaults = hero_section_defaults();
+    $settings = site_settings();
+    $data = [];
+    foreach ($defaults as $key => $fallback) {
+        $data[$key] = isset($settings[$key]) && $settings[$key] !== '' ? (string)$settings[$key] : (string)$fallback;
+    }
+    $decodedSlides = json_decode($data['hero_slides'], true);
+    $data['slides'] = is_array($decodedSlides)
+        ? array_values(array_filter($decodedSlides, static fn($row) => is_array($row) && trim((string)($row['image_url'] ?? '')) !== ''))
+        : [];
     return $data;
 }
