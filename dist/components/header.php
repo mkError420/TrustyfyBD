@@ -26,7 +26,7 @@ $navCategories = array_slice(find_categories(), 0, 5);
   <title><?= e($fullTitle) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atma:wght@400;600;700&family=Galada:wght@400&family=Hind+Siliguri:wght@400;500;600;700&family=Mina:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= e(asset_url('css/variables.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('css/reset.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('css/layout.css')) ?>">

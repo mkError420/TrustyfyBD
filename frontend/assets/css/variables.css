@@ -29,10 +29,10 @@
   --radius-lg: 24px;
   --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   --shadow-gold: 0 12px 32px rgba(245, 158, 11, 0.18);
-  --font-ui: "Hind Siliguri", sans-serif;
-  --font-body: "Noto Sans Bengali", sans-serif;
-  --font-display: "Galada", cursive;
-  --font-friendly: "Atma", cursive;
-  --font-compact: "Mina", sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  --font-friendly: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+  --font-compact: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
   --heading-font: var(--font-display);
 }
