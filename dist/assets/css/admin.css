@@ -419,7 +419,8 @@
 .admin-form textarea,
 .admin-login input,
 .status-form select,
-.admin-search input {
+.admin-search input,
+.admin-search select {
   width: 100%;
   min-height: 40px;
   padding: 9px 12px;
@@ -436,7 +437,8 @@
 .admin-form textarea:focus,
 .admin-login input:focus,
 .status-form select:focus,
-.admin-search input:focus {
+.admin-search input:focus,
+.admin-search select:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--gold-soft);
 }
@@ -513,7 +515,8 @@
   font-size: 11px;
 }
 
-.variant-admin-row {
+.variant-admin-row,
+.order-item-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(120px, 0.65fr) minmax(100px, 0.55fr) auto;
   align-items: end;
@@ -580,13 +583,19 @@
 
 .admin-search {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  max-width: 520px;
+  max-width: 660px;
   margin-bottom: 18px;
 }
 
 .admin-search input {
   flex: 1;
+  min-width: 200px;
+}
+
+.admin-search select {
+  width: 170px;
 }
 
 .admin-error,
@@ -987,7 +996,8 @@
   .admin-form .wide {
     grid-column: auto;
   }
-  .variant-admin-row {
+  .variant-admin-row,
+  .order-item-row {
     grid-template-columns: 1fr 1fr;
   }
   .order-customer {
