@@ -28,7 +28,6 @@ $hasVariants = !empty($cardProduct['has_variants']);
   <div class="product-card-body">
     <span class="eyebrow"><?= e($cardProduct['category_name'] ?? 'TrustifyBD pick') ?></span>
     <h3><a href="<?= e($productHref) ?>"><?= e($cardProduct['name'] ?? '') ?></a></h3>
-    <p class="product-short"><?= e($cardProduct['short_description'] ?? '') ?></p>
     <div class="price-row">
       <strong>৳<?= number_format($price) ?></strong>
       <?php if ($compareAt > $price): ?>

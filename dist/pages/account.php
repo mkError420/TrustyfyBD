@@ -1,7 +1,13 @@
 <?php
 require_once __DIR__ . '/_init.php';
 $next = (string)($_GET['next'] ?? $_POST['next'] ?? '');
-$next = $next === 'checkout' ? 'checkout' : 'account';
+$next = in_array($next, ['checkout', 'review'], true) ? $next : 'account';
+$reviewSlug = $next === 'review'
+    ? customer_review_return_slug((string)($_GET['slug'] ?? $_POST['review_slug'] ?? ''))
+    : '';
+if ($next === 'review' && $reviewSlug === '') {
+    $next = 'account';
+}
 $error = '';
 $notice = customer_take_flash();
 $customer = current_customer();
@@ -15,10 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$signedIn) {
                 throw new InvalidArgumentException('Email or password is incorrect.');
             }
-            customer_redirect_after_login((int)$signedIn['id'], $next);
+            customer_redirect_after_login((int)$signedIn['id'], $next, $reviewSlug);
         }
         if ($action === 'register') {
-            customer_redirect_after_login(register_customer($_POST), $next);
+            customer_redirect_after_login(register_customer($_POST), $next, $reviewSlug);
         }
         if ($action === 'update-profile' && $customer) {
             update_customer_profile((int)$customer['id'], $_POST);
@@ -158,12 +164,13 @@ require dirname(__DIR__) . '/components/header.php';
           <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="action" value="login">
           <input type="hidden" name="next" value="<?= e($next) ?>">
+          <input type="hidden" name="review_slug" value="<?= e($reviewSlug) ?>">
           <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="190" value="<?= e((string)($_POST['email'] ?? '')) ?>"></label>
           <label class="form-field">Password<input name="password" type="password" autocomplete="current-password" required></label>
           <button class="button button-primary button-wide" type="submit">Sign in</button>
         </form>
         <?php if (customer_google_is_configured()): ?>
-          <a class="button button-outline button-wide google-signin" href="<?= e(app_url('backend/api/customer-auth.php?action=google-start' . ($next === 'checkout' ? '&next=checkout' : ''))) ?>">Continue with Google</a>
+          <a class="button button-outline button-wide google-signin" href="<?= e(app_url('backend/api/customer-auth.php?action=google-start' . ($next === 'checkout' ? '&next=checkout' : ($next === 'review' ? '&next=review&slug=' . rawurlencode($reviewSlug) : '')))) ?>">Continue with Google</a>
         <?php else: ?>
           <p class="account-hint">Google sign-in is unavailable until Google OAuth credentials are configured.</p>
         <?php endif; ?>
@@ -175,6 +182,7 @@ require dirname(__DIR__) . '/components/header.php';
           <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="action" value="register">
           <input type="hidden" name="next" value="<?= e($next) ?>">
+          <input type="hidden" name="review_slug" value="<?= e($reviewSlug) ?>">
           <label class="form-field">Full name<input name="name" autocomplete="name" required maxlength="120" value="<?= e((string)($_POST['name'] ?? '')) ?>"></label>
           <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="190" value="<?= e((string)($_POST['email'] ?? '')) ?>"></label>
           <label class="form-field">Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required maxlength="24" value="<?= e((string)($_POST['phone'] ?? '')) ?>"></label>

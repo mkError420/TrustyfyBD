@@ -14,6 +14,7 @@ header('Pragma: no-cache');
 header('Expires: 0');
 $pageTitle = $product['name'];
 $pageDescription = $product['short_description'];
+$customer = current_customer();
 $reviewNotice = $_SESSION['product_review_notice'] ?? '';
 unset($_SESSION['product_review_notice']);
 $reviewError = '';
@@ -23,7 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (($_POST['action'] ?? '') !== 'submit_review') {
             throw new InvalidArgumentException('Choose a valid review action.');
         }
-        $reviewerName = required_string($_POST, 'reviewer_name', 120);
+        if (!$customer) {
+            throw new InvalidArgumentException('Sign in or create a customer account to leave a review.');
+        }
+        $reviewerName = trim((string)$customer['name']);
+        if ($reviewerName === '') {
+            throw new InvalidArgumentException('Add your name to your customer account before leaving a review.');
+        }
         $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
         if ($rating === false || $rating === null || $rating < 1 || $rating > 5) {
             throw new InvalidArgumentException('Choose a rating from 1 to 5 stars.');
@@ -34,9 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $reviewerName,
             $rating,
             $reviewText,
-            'pending',
+            'approved',
         ]);
-        $_SESSION['product_review_notice'] = 'Thank you. Your review has been sent for approval.';
+        $_SESSION['product_review_notice'] = 'Thank you! Your review is now published.';
         header('Location: ' . app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews'));
         exit;
     } catch (InvalidArgumentException $exception) {
@@ -221,31 +228,39 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
             </article>
           <?php endforeach; ?>
         <?php else: ?>
-          <div class="review-empty"><h3>No published reviews yet</h3><p>New reviews appear here after they are approved. Be the first to share what you think about this find.</p></div>
+          <div class="review-empty"><h3>No reviews yet</h3><p>Be the first to share what you think about this find.</p></div>
         <?php endif; ?>
       </div>
-      <form class="review-form" method="post" action="<?= e(app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews')) ?>">
-        <span class="eyebrow">Tried it yourself?</span>
-        <h3>Leave a review</h3>
-        <p>Reviews are published after a quick admin check.</p>
-        <?php if ($reviewNotice): ?><div class="review-feedback review-feedback-success" role="status"><?= e($reviewNotice) ?></div><?php endif; ?>
-        <?php if ($reviewError): ?><div class="review-feedback review-feedback-error" role="alert"><?= e($reviewError) ?></div><?php endif; ?>
-        <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="action" value="submit_review">
-        <label class="review-form-field">Your name<input name="reviewer_name" required maxlength="120" autocomplete="name"></label>
-        <label class="review-form-field">Rating
-          <select name="rating" required>
-            <option value="">Choose a rating</option>
-            <option value="5">★★★★★ — Excellent</option>
-            <option value="4">★★★★☆ — Very good</option>
-            <option value="3">★★★☆☆ — Good</option>
-            <option value="2">★★☆☆☆ — Fair</option>
-            <option value="1">★☆☆☆☆ — Poor</option>
-          </select>
-        </label>
-        <label class="review-form-field">Your review<textarea name="review_text" required maxlength="2000" rows="4" placeholder="What did you think?"></textarea></label>
-        <button class="button button-primary" type="submit">Submit review</button>
-      </form>
+      <?php if ($customer): ?>
+        <form class="review-form" method="post" action="<?= e(app_url('product.php?slug=' . rawurlencode($product['slug']) . '#product-reviews')) ?>">
+          <span class="eyebrow">Tried it yourself?</span>
+          <h3>Leave a review</h3>
+          <p>Reviewing as <?= e($customer['name']) ?>. Your review will appear as soon as you submit it.</p>
+          <?php if ($reviewNotice): ?><div class="review-feedback review-feedback-success" role="status"><?= e($reviewNotice) ?></div><?php endif; ?>
+          <?php if ($reviewError): ?><div class="review-feedback review-feedback-error" role="alert"><?= e($reviewError) ?></div><?php endif; ?>
+          <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="submit_review">
+          <label class="review-form-field">Rating
+            <select name="rating" required>
+              <option value="">Choose a rating</option>
+              <option value="5">★★★★★ — Excellent</option>
+              <option value="4">★★★★☆ — Very good</option>
+              <option value="3">★★★☆☆ — Good</option>
+              <option value="2">★★☆☆☆ — Fair</option>
+              <option value="1">★☆☆☆☆ — Poor</option>
+            </select>
+          </label>
+          <label class="review-form-field">Your review<textarea name="review_text" required maxlength="2000" rows="4" placeholder="What did you think?"></textarea></label>
+          <button class="button button-primary" type="submit">Publish review</button>
+        </form>
+      <?php else: ?>
+        <div class="review-form">
+          <span class="eyebrow">Customer account required</span>
+          <h3>Sign in to leave a review</h3>
+          <p>Create a customer account or sign in to share your experience. Reviews are published immediately.</p>
+          <a class="button button-primary" href="<?= e(app_url('account.php?next=review&slug=' . rawurlencode($product['slug']))) ?>">Sign in or create account</a>
+        </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>

@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   reviewer_name VARCHAR(120) NOT NULL,
   rating TINYINT UNSIGNED NOT NULL,
   review_text TEXT NOT NULL,
-  status ENUM('pending','approved') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','approved','hidden') NOT NULL DEFAULT 'approved',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_product_reviews_status_product (product_id, status, created_at),
   CONSTRAINT fk_product_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE

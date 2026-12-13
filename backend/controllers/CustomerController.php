@@ -72,10 +72,21 @@ function authenticate_customer(string $email, string $password): ?array
     return $customer;
 }
 
-function customer_redirect_after_login(int $customerId, string $next): never
+function customer_review_return_slug(string $slug): string
+{
+    $slug = trim($slug);
+    return preg_match('/^[a-zA-Z0-9_-]{1,200}$/D', $slug) ? $slug : '';
+}
+
+function customer_redirect_after_login(int $customerId, string $next, string $reviewSlug = ''): never
 {
     establish_customer_session($customerId);
     $customer = current_customer();
+    $reviewSlug = customer_review_return_slug($reviewSlug);
+    if ($next === 'review' && $reviewSlug !== '') {
+        header('Location: ' . app_url('product.php?slug=' . rawurlencode($reviewSlug) . '#product-reviews'));
+        exit;
+    }
     if ($next === 'checkout' && $customer && customer_profile_complete($customer)) {
         header('Location: ' . app_url('checkout.php'));
         exit;
@@ -197,10 +208,15 @@ function customer_google_http(string $url, ?array $postFields = null, ?string $a
     return $result;
 }
 
-function customer_google_start(string $next): never
+function customer_google_start(string $next, string $reviewSlug = ''): never
 {
     if (!customer_google_is_configured()) {
         throw new RuntimeException('Google sign-in is not configured. Please use email and password.');
+    }
+    $next = in_array($next, ['checkout', 'review'], true) ? $next : 'account';
+    $reviewSlug = $next === 'review' ? customer_review_return_slug($reviewSlug) : '';
+    if ($next === 'review' && $reviewSlug === '') {
+        $next = 'account';
     }
     $config = customer_google_config();
     $state = bin2hex(random_bytes(32));
@@ -208,7 +224,8 @@ function customer_google_start(string $next): never
     $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
     $_SESSION['customer_google_state'] = $state;
     $_SESSION['customer_google_verifier'] = $verifier;
-    $_SESSION['customer_google_next'] = $next === 'checkout' ? 'checkout' : 'account';
+    $_SESSION['customer_google_next'] = $next;
+    $_SESSION['customer_google_review_slug'] = $reviewSlug;
 
     $query = http_build_query([
         'client_id' => $config['client_id'],
@@ -229,6 +246,8 @@ function customer_google_callback(): never
     $expectedState = (string)($_SESSION['customer_google_state'] ?? '');
     $verifier = (string)($_SESSION['customer_google_verifier'] ?? '');
     $next = (string)($_SESSION['customer_google_next'] ?? 'account');
+    $next = in_array($next, ['checkout', 'review'], true) ? $next : 'account';
+    $reviewSlug = customer_review_return_slug((string)($_SESSION['customer_google_review_slug'] ?? ''));
     unset($_SESSION['customer_google_state'], $_SESSION['customer_google_verifier']);
     if ($expectedState === '' || $verifier === '' || !hash_equals($expectedState, (string)($_GET['state'] ?? ''))) {
         throw new RuntimeException('Google sign-in expired. Please try again.');
@@ -257,15 +276,8 @@ function customer_google_callback(): never
         throw new RuntimeException('Use a Google account with a verified email address.');
     }
     $customerId = find_or_create_google_customer($profile);
-    unset($_SESSION['customer_google_next']);
-    establish_customer_session($customerId);
-    $customer = current_customer();
-    if ($next === 'checkout' && $customer && customer_profile_complete($customer)) {
-        header('Location: ' . app_url('checkout.php'));
-        exit;
-    }
-    header('Location: ' . app_url('account.php' . ($next === 'checkout' ? '?next=checkout&complete=1' : '')));
-    exit;
+    unset($_SESSION['customer_google_next'], $_SESSION['customer_google_review_slug']);
+    customer_redirect_after_login($customerId, $next, $reviewSlug);
 }
 
 function find_or_create_google_customer(array $profile): int

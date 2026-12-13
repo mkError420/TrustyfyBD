@@ -27,11 +27,14 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   reviewer_name VARCHAR(120) NOT NULL,
   rating TINYINT UNSIGNED NOT NULL,
   review_text TEXT NOT NULL,
-  status ENUM('pending','approved') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','approved','hidden') NOT NULL DEFAULT 'approved',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_product_reviews_status_product (product_id, status, created_at),
   CONSTRAINT fk_product_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE product_reviews MODIFY status ENUM('pending','approved','hidden') NOT NULL DEFAULT 'approved';
+UPDATE product_reviews SET status='approved' WHERE status='pending';
 
 CREATE TABLE IF NOT EXISTS customers (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

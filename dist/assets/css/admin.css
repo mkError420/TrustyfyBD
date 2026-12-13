@@ -357,10 +357,6 @@
   line-height: 1.65;
 }
 
-.review-admin-actions .review-approve {
-  color: var(--emerald);
-}
-
 .table-sub {
   display: block;
   color: var(--text-subtle);
