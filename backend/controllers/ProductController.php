@@ -41,12 +41,12 @@ function find_products(array $filters = []): array
     [$whereSql, $params] = product_filter_sql($filters);
     $price = 'COALESCE((SELECT MIN(pv.price) FROM product_variants pv WHERE pv.product_id=p.id), p.price)';
     $stock = 'CASE WHEN EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) THEN (SELECT COALESCE(SUM(pv.stock),0) FROM product_variants pv WHERE pv.product_id=p.id) ELSE p.stock END';
-    $sorts = ['newest' => 'p.created_at DESC', 'price_asc' => $price . ' ASC', 'price_desc' => $price . ' DESC'];
+    $sorts = ['newest' => 'p.created_at DESC, p.id DESC', 'price_asc' => $price . ' ASC', 'price_desc' => $price . ' DESC'];
     $sort = $sorts[$filters['sort'] ?? 'newest'] ?? $sorts['newest'];
     $limit = min(48, max(1, (int)($filters['limit'] ?? 12)));
     $page = max(1, (int)($filters['page'] ?? 1));
     $offset = ($page - 1) * $limit;
-    $sql = 'SELECT p.*, ' . $price . ' AS available_price, ' . $stock . ' AS available_stock, EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) AS has_variants, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ' . $whereSql . " ORDER BY $sort LIMIT $limit OFFSET $offset";
+    $sql = 'SELECT p.*, ' . $price . ' AS available_price, ' . $stock . ' AS available_stock, EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id=p.id) AS has_variants, c.name AS category_name, c.slug AS category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ' . $whereSql . " ORDER BY $sort LIMIT $limit OFFSET $offset";
     $statement = db()->prepare($sql);
     $statement->execute($params);
     $products = $statement->fetchAll();

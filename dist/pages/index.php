@@ -3,11 +3,21 @@ require_once __DIR__ . '/_init.php';
 $pageTitle = site_settings()['brand_name'];
 $pageDescription = site_settings()['seo_description'];
 $categories = find_categories();
-$featured = find_products(['limit' => 8, 'sort' => 'newest', 'featured' => true]);
+$featured = find_products(['limit' => 1, 'sort' => 'newest', 'featured' => true]);
 if (!$featured) {
-    $featured = find_products(['limit' => 8, 'sort' => 'newest']);
+    $featured = find_products(['limit' => 1, 'sort' => 'newest']);
 }
 $heroProduct = $featured[0] ?? null;
+$totalProducts = product_count();
+$productPages = (int)ceil($totalProducts / 48);
+$productsByCategory = [];
+for ($page = 1; $page <= $productPages; $page++) {
+    foreach (find_products(['limit' => 48, 'page' => $page, 'sort' => 'newest']) as $homeProduct) {
+        $categorySlug = (string)($homeProduct['category_slug'] ?? '');
+        $productsByCategory[$categorySlug][] = $homeProduct;
+    }
+}
+$uncategorizedProducts = $productsByCategory[''] ?? [];
 require dirname(__DIR__) . '/components/header.php';
 ?>
 <section class="hero">
@@ -37,59 +47,41 @@ require dirname(__DIR__) . '/components/header.php';
   </div>
 </section>
 
-<section class="trust-strip">
-  <div class="container trust-items">
-    <div>
-      <span>01</span>
-      <strong>Made for real life</strong>
-      <small>Useful things that earn their place</small>
-    </div>
-    <div>
-      <span>02</span>
-      <strong>Good value, always</strong>
-      <small>Thoughtful prices, no fuss</small>
-    </div>
-    <div>
-      <span>03</span>
-      <strong>Across Bangladesh</strong>
-      <small>Cash on delivery, wherever you are</small>
-    </div>
-  </div>
-</section>
-
-<section class="section container">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">A good place to start</span>
-      <h2>Browse by mood</h2>
-    </div>
-    <a class="text-link" href="<?= e(app_url('shop.php')) ?>">Shop everything →</a>
-  </div>
-  <div class="category-grid">
-    <?php foreach ($categories as $index => $category): ?>
-      <a class="category-card category-tone-<?= $index % 4 ?>" href="<?= e(app_url('shop.php?category=' . rawurlencode($category['slug']))) ?>">
-        <span class="category-index">0<?= $index + 1 ?></span>
-        <h3><?= e($category['name']) ?></h3>
-        <span><?= (int)$category['product_count'] ?> considered finds <b>↗</b></span>
-      </a>
-    <?php endforeach; ?>
-  </div>
-</section>
-
-<section class="section section-soft">
-  <div class="container">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">The current edit</span>
-        <h2>Things we like lately</h2>
+<?php $collectionIndex = 0; ?>
+<?php foreach ($categories as $category): ?>
+  <?php $categoryProducts = $productsByCategory[(string)$category['slug']] ?? []; ?>
+  <?php if ($categoryProducts): ?>
+    <?php $collectionIndex++; ?>
+    <section class="section category-products-section<?= $collectionIndex % 2 ? '' : ' section-soft' ?>">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">COLLECTION <?= str_pad((string)$collectionIndex, 2, '0', STR_PAD_LEFT) ?></span>
+            <h2><?= e($category['name']) ?></h2>
+          </div>
+          <a class="text-link" href="<?= e(app_url('shop.php?category=' . rawurlencode($category['slug']))) ?>">Shop this collection →</a>
+        </div>
+        <div class="product-grid">
+          <?php foreach ($categoryProducts as $cardProduct) { require dirname(__DIR__) . '/components/product-card.php'; } ?>
+        </div>
       </div>
-      <a class="text-link" href="<?= e(app_url('shop.php')) ?>">View all products →</a>
+    </section>
+  <?php endif; ?>
+<?php endforeach; ?>
+
+<?php if ($uncategorizedProducts): ?>
+  <section class="section category-products-section section-soft">
+    <div class="container">
+      <div class="section-heading">
+        <div><span class="eyebrow">MORE TO DISCOVER</span><h2>Other finds</h2></div>
+        <a class="text-link" href="<?= e(app_url('shop.php')) ?>">Shop everything →</a>
+      </div>
+      <div class="product-grid">
+        <?php foreach ($uncategorizedProducts as $cardProduct) { require dirname(__DIR__) . '/components/product-card.php'; } ?>
+      </div>
     </div>
-    <div class="product-grid">
-      <?php foreach ($featured as $cardProduct) { require dirname(__DIR__) . '/components/product-card.php'; } ?>
-    </div>
-  </div>
-</section>
+  </section>
+<?php endif; ?>
 
 <section class="container maker-note">
   <div class="maker-note-number">A small<br>promise.</div>
