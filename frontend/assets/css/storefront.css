@@ -1831,6 +1831,13 @@ body.nav-drawer-locked {
   object-fit: contain;
   display: block;
 }
+.footer-brand .brand-logo-full {
+  height: 64px;
+  max-width: 250px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: #fffefa;
+}
 .brand-logo {
   width: 40px;
   height: 40px;
