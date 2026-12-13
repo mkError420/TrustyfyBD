@@ -76,22 +76,10 @@ require dirname(__DIR__) . '/components/header.php';
                     <?php if (!empty($slide['link_label'])): ?><span><?= e((string)$slide['link_label']) ?></span><?php endif; ?>
                   </span>
                 <?php endif; ?>
-                <?php if (!empty($slide['badge'])): ?>
-                  <span class="hero-image-index"><?= e((string)$slide['badge']) ?></span>
-                <?php endif; ?>
               </a>
             <?php endforeach; ?>
           </div>
         </div>
-        <?php if (count($heroSlides) > 1): ?>
-          <button class="hero-carousel-btn prev" type="button" data-hero-prev aria-label="Previous slide">‹</button>
-          <button class="hero-carousel-btn next" type="button" data-hero-next aria-label="Next slide">›</button>
-          <div class="hero-carousel-dots" aria-label="Slide navigation">
-            <?php foreach ($heroSlides as $dotIdx => $slide): ?>
-              <button type="button" class="<?= $dotIdx === 0 ? 'is-active' : '' ?>" data-hero-dot="<?= $dotIdx ?>" aria-label="Go to slide <?= $dotIdx + 1 ?>"></button>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
       </div>
     <?php else: ?>
       <div class="hero-art hero-art-empty"><span>Everyday things,<br>chosen well.</span></div>
