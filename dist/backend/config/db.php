@@ -32,5 +32,6 @@ function db(): PDO
         ]
     );
     $pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
+    $pdo->exec("SET SESSION time_zone = '+06:00'");
     return $pdo;
 }

@@ -5,8 +5,11 @@ define('APP_ROOT', dirname(__DIR__, 2));
 define('APP_NAME', 'TrustifyBD');
 define('APP_TAGLINE', 'Unique Finds. Smart Prices.');
 define('APP_CURRENCY', 'BDT');
+define('APP_TIMEZONE', 'Asia/Dhaka');
 define('APP_DEFAULT_DHAKA_DELIVERY', 70);
 define('APP_DEFAULT_OUTSIDE_DELIVERY', 130);
+
+date_default_timezone_set(APP_TIMEZONE);
 
 function app_url(string $path = ''): string
 {

@@ -26,6 +26,33 @@
     <span>Cash on Delivery · Made for Bangladesh · <button class="footer-cookie-link" id="cookie-info-link" type="button">Cookie information</button></span>
   </div>
 </footer>
+<div class="cart-drawer-overlay" data-cart-drawer-overlay hidden></div>
+<aside
+  class="cart-drawer"
+  id="cart-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cart-drawer-title"
+  aria-hidden="true"
+  inert
+>
+  <header class="cart-drawer-header">
+    <div>
+      <span class="eyebrow">YOUR BAG</span>
+      <h2 id="cart-drawer-title">Shopping cart <span data-cart-drawer-count>(0)</span></h2>
+    </div>
+    <button class="cart-drawer-close" type="button" data-cart-drawer-close aria-label="Close shopping cart">×</button>
+  </header>
+  <div class="cart-drawer-items" data-cart-drawer-items aria-live="polite">
+    <p class="cart-drawer-loading">Your bag is empty.</p>
+  </div>
+  <footer class="cart-drawer-footer">
+    <div class="cart-drawer-subtotal"><span>Subtotal</span><strong data-cart-drawer-subtotal>৳0</strong></div>
+    <p>Delivery fee is calculated at checkout based on your delivery zone.</p>
+    <a class="button button-primary button-wide is-disabled" data-cart-drawer-checkout aria-disabled="true" tabindex="-1" href="<?= e(app_url('checkout.php')) ?>">Continue to checkout →</a>
+    <a class="button button-ghost button-wide" href="<?= e(app_url('cart.php')) ?>">View full cart</a>
+  </footer>
+</aside>
 <aside class="cookie-notice" id="cookie-notice" role="region" aria-label="Cookie information" hidden>
   <div class="cookie-notice-copy">
     <span class="eyebrow">A note on cookies</span>

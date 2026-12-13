@@ -55,11 +55,13 @@
     });
     write(cart.filter((entry) => entry.quantity > 0));
   }
-  function setQuantity(id, quantity, variantId) {
+  function setQuantity(id, quantity, variantId, availableStock) {
     const cart = read();
     const item = cart.find((entry) => Number(entry.id) === Number(id) && Number(entry.variant_id || 0) === Number(variantId || 0));
     if (!item) return;
-    item.quantity = Math.max(0, Math.min(Number(item.stock), Number(quantity)));
+    const stock = availableStock === undefined ? Number(item.stock) : Math.max(0, Number(availableStock));
+    item.stock = stock;
+    item.quantity = Math.max(0, Math.min(stock, Number(quantity)));
     write(cart.filter((entry) => entry.quantity > 0));
   }
   function remove(id, variantId) {
