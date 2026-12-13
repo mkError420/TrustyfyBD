@@ -55,6 +55,10 @@ $navCategories = array_slice(find_categories(), 0, 5);
     </div>
   </div>
   <nav class="main-nav" aria-label="Main navigation">
+    <div class="nav-drawer-head">
+      <span class="nav-drawer-title"><?= e($settings['brand_name']) ?></span>
+      <button class="nav-drawer-close" type="button" aria-label="Close menu">×</button>
+    </div>
     <div class="container nav-row">
       <a class="<?= $currentScript === 'index.php' ? 'is-active' : '' ?>" href="<?= e(app_url('index.php')) ?>">Home</a>
       <a class="<?= $currentScript === 'shop.php' && $currentCategory === '' ? 'is-active' : '' ?>" href="<?= e(app_url('shop.php')) ?>">Shop all</a>
@@ -64,7 +68,9 @@ $navCategories = array_slice(find_categories(), 0, 5);
       <a class="<?= $currentScript === 'about.php' ? 'is-active' : '' ?>" href="<?= e(app_url('about.php')) ?>">About</a>
       <a class="<?= $currentScript === 'contact.php' ? 'is-active' : '' ?>" href="<?= e(app_url('contact.php')) ?>">Contact</a>
       <a class="nav-mobile-only" href="<?= e(app_url('track-order.php')) ?>">Track order</a>
+      <a class="nav-mobile-only" href="<?= e(app_url('account.php')) ?>"><?= empty($_SESSION['customer_id']) ? 'Sign in' : 'My account' ?></a>
     </div>
   </nav>
+  <div class="nav-backdrop" data-nav-backdrop hidden></div>
 </header>
 <main>

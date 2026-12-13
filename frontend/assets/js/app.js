@@ -1,12 +1,67 @@
 (function () {
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.menu-toggle').forEach((button) => {
-      button.addEventListener('click', function () {
-        const nav = document.querySelector('.main-nav');
-        const isOpen = button.getAttribute('aria-expanded') === 'true';
-        button.setAttribute('aria-expanded', String(!isOpen));
-        nav.classList.toggle('nav-open', !isOpen);
+    const mainNav = document.querySelector('.main-nav');
+    const navBackdrop = document.querySelector('[data-nav-backdrop]');
+    const navToggles = document.querySelectorAll('.menu-toggle');
+    const navClose = document.querySelector('.nav-drawer-close');
+    let navBackdropTimer = null;
+
+    function setMobileNavOpen(open) {
+      if (!mainNav) return;
+      if (navBackdropTimer) {
+        window.clearTimeout(navBackdropTimer);
+        navBackdropTimer = null;
+      }
+      navToggles.forEach((btn) => btn.setAttribute('aria-expanded', String(open)));
+      mainNav.classList.toggle('nav-open', open);
+      document.body.classList.toggle('nav-drawer-locked', open);
+      if (navBackdrop) {
+        if (open) {
+          navBackdrop.hidden = false;
+          window.requestAnimationFrame(() => navBackdrop.classList.add('is-open'));
+        } else {
+          navBackdrop.classList.remove('is-open');
+          navBackdropTimer = window.setTimeout(() => {
+            if (!mainNav.classList.contains('nav-open')) navBackdrop.hidden = true;
+          }, 280);
+        }
+      }
+    }
+
+    navToggles.forEach((button) => {
+      button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        const isOpen = mainNav && mainNav.classList.contains('nav-open');
+        setMobileNavOpen(!isOpen);
       });
+    });
+
+    if (navBackdrop) {
+      navBackdrop.addEventListener('click', () => setMobileNavOpen(false));
+    }
+    if (navClose) {
+      navClose.addEventListener('click', () => setMobileNavOpen(false));
+    }
+    if (mainNav) {
+      mainNav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMobileNavOpen(false));
+      });
+    }
+    document.addEventListener('click', function (event) {
+      if (!mainNav || !mainNav.classList.contains('nav-open')) return;
+      if (mainNav.contains(event.target)) return;
+      if (event.target.closest('.menu-toggle')) return;
+      setMobileNavOpen(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && mainNav && mainNav.classList.contains('nav-open')) {
+        setMobileNavOpen(false);
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 680 && mainNav && mainNav.classList.contains('nav-open')) {
+        setMobileNavOpen(false);
+      }
     });
     const cartDrawer = document.querySelector('#cart-drawer');
     const cartDrawerOverlay = document.querySelector('[data-cart-drawer-overlay]');

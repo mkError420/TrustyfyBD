@@ -124,6 +124,15 @@ h3,
   background: #efede5;
 }
 
+.nav-drawer-head,
+.nav-backdrop {
+  display: none;
+}
+
+body.nav-drawer-locked {
+  overflow: hidden;
+}
+
 .nav-row a.is-active::after {
   background: var(--gold-bright);
 }
@@ -1254,32 +1263,110 @@ h3,
   }
 
   .main-nav {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: auto;
+    z-index: 120;
+    width: min(300px, 82vw);
+    max-width: 100%;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
     background: var(--bg);
-    box-shadow: 0 18px 30px rgba(37, 43, 36, 0.1);
+    box-shadow: 18px 0 42px rgba(37, 43, 36, 0.18);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
+  }
+
+  .main-nav.nav-open {
+    display: block;
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .nav-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #efede5;
+  }
+
+  .nav-drawer-title {
+    font-family: var(--heading-font);
+    font-size: 18px;
+    color: var(--text-strong);
+  }
+
+  .nav-drawer-close {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(25, 31, 24, 0.42);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+
+  .nav-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-row {
+    padding: 8px 18px 24px;
   }
 
   .nav-row a {
     border-color: var(--border);
+    padding: 13px 2px;
   }
 
   .hero-inner {
-    gap: 27px;
-    padding-block: 42px 32px;
-  }
-
-  .hero h1 {
-    margin-top: 17px;
-    font-size: clamp(50px, 13vw, 66px);
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 24px;
+    padding-block: 24px 36px;
   }
 
   .hero-art {
-    min-height: 300px;
+    order: -1;
+    height: auto;
+    min-height: 280px;
     margin: 0 5px 8px 0;
     transform: none;
   }
 
   .hero-art > img {
-    min-height: 300px;
+    min-height: 280px;
+    max-height: 380px;
+  }
+
+  .hero h1 {
+    margin-top: 12px;
+    font-size: clamp(42px, 12vw, 58px);
   }
 
   .hero-art-note {
