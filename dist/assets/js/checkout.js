@@ -32,7 +32,7 @@
             checkoutNode.innerHTML = '<p>Your cart is empty. <a href="shop.php">Browse the shop</a>.</p>';
             form.querySelector('[type=submit]').disabled = true;
           } else {
-            checkoutNode.innerHTML = items.map((item) => '<div class="summary-row"><span>' + escapeHtml(item.name) + (item.variant_name ? ' · ' + escapeHtml(item.variant_name) : '') + ' × ' + item.quantity + '</span><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong></div>').join('');
+            checkoutNode.innerHTML = items.map((item) => '<div class="checkout-item"><img src="' + escapeHtml(imageUrl(item.image_url)) + '" alt=""><span class="checkout-item-name">' + escapeHtml(item.name) + (item.variant_name ? ' · ' + escapeHtml(item.variant_name) : '') + ' × ' + item.quantity + '</span><strong>৳' + (Number(item.price) * item.quantity).toLocaleString() + '</strong></div>').join('');
             form.querySelector('[type=submit]').disabled = false;
           }
           updateTotals();

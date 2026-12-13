@@ -966,6 +966,33 @@
   margin-bottom: 10px;
 }
 
+.checkout-item {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.checkout-item img {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-soft);
+}
+
+.checkout-item-name {
+  min-width: 0;
+}
+
+.checkout-item > strong {
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
 .summary-total {
   margin-top: 10px;
   padding-top: 14px;

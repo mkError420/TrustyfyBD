@@ -19,6 +19,11 @@ function app_url(string $path = ''): string
         if ($base === '/') {
             $base = '';
         }
+    } elseif (preg_match('~/backend/api$~', $base)) {
+        $base = str_replace('\\', '/', dirname(dirname($base)));
+        if ($base === '/') {
+            $base = '';
+        }
     }
     return $base . ($path !== '' ? '/' . ltrim($path, '/') : '');
 }
