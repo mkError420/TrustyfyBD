@@ -116,12 +116,20 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
       <button class="product-image-zoom" id="product-image-zoom" type="button" aria-label="Zoom <?= e($product['name']) ?> image" aria-pressed="false" title="Hover to zoom; click to pin zoom">
         <img id="product-gallery-main" src="<?= e(public_image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" width="900" height="900">
       </button>
+      <video id="product-gallery-video" class="product-main-video" controls playsinline preload="metadata" hidden></video>
     </div>
-    <?php if (count($product['gallery_images']) > 1): ?>
-      <div class="product-thumbnails" aria-label="Product photos">
+    <?php $galleryVideos = $product['gallery_videos'] ?? []; ?>
+    <?php if (count($product['gallery_images']) + count($galleryVideos) > 1): ?>
+      <div class="product-thumbnails" aria-label="Product media">
         <?php foreach ($product['gallery_images'] as $imageIndex => $galleryImage): ?>
           <button type="button" class="product-thumbnail<?= $imageIndex === 0 ? ' is-selected' : '' ?>" data-gallery-image="<?= e(public_image_url($galleryImage)) ?>" aria-label="Show product photo <?= $imageIndex + 1 ?>" aria-pressed="<?= $imageIndex === 0 ? 'true' : 'false' ?>">
             <img src="<?= e(public_image_url($galleryImage)) ?>" alt="" loading="lazy">
+          </button>
+        <?php endforeach; ?>
+        <?php foreach ($galleryVideos as $videoIndex => $galleryVideo): ?>
+          <button type="button" class="product-thumbnail product-thumbnail-video" data-gallery-video="<?= e(public_image_url($galleryVideo)) ?>" aria-label="Play product video <?= $videoIndex + 1 ?>" aria-pressed="false">
+            <video src="<?= e(public_image_url($galleryVideo)) ?>" muted playsinline preload="metadata"></video>
+            <span class="video-thumb-play" aria-hidden="true">▶</span>
           </button>
         <?php endforeach; ?>
       </div>

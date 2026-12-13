@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/_init.php';
 require_admin();
+ensure_product_videos_schema(db());
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -89,6 +90,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($currentImageCount + count($newGalleryImages) > 12) {
                 throw new InvalidArgumentException('A product gallery can contain up to 12 images.');
             }
+
+            $removeVideoIds = $_POST['remove_videos'] ?? [];
+            if (!is_array($removeVideoIds)) {
+                throw new InvalidArgumentException('Video updates are invalid.');
+            }
+            $removeVideoIds = array_values(array_unique(array_filter(array_map('intval', $removeVideoIds), static fn($videoId) => $videoId > 0)));
+            $currentVideoCount = 0;
+            if ($id) {
+                $videoIdQuery = db()->prepare('SELECT id FROM product_videos WHERE product_id=?');
+                $videoIdQuery->execute([$id]);
+                $existingVideoIds = array_map('intval', array_column($videoIdQuery->fetchAll(), 'id'));
+                $removeVideoIds = array_values(array_intersect($removeVideoIds, $existingVideoIds));
+                $currentVideoCount = count($existingVideoIds) - count($removeVideoIds);
+            } else {
+                $removeVideoIds = [];
+            }
+            $newProductVideos = save_product_videos($_FILES['videos'] ?? []);
+            if ($currentVideoCount + count($newProductVideos) > 6) {
+                throw new InvalidArgumentException('A product can have up to 6 videos.');
+            }
+
             $image = save_product_image($_FILES['image'] ?? []);
             $pdo = db();
             $pdo->beginTransaction();
@@ -133,6 +155,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($newGalleryImages as $index => $galleryImage) {
                     $saveGalleryImage->execute([$id, $galleryImage, $currentImageCount + $index]);
                 }
+                if ($removeVideoIds) {
+                    $placeholders = implode(',', array_fill(0, count($removeVideoIds), '?'));
+                    $pdo->prepare("DELETE FROM product_videos WHERE product_id=? AND id IN ($placeholders)")->execute(array_merge([$id], $removeVideoIds));
+                }
+                $saveProductVideo = $pdo->prepare('INSERT INTO product_videos (product_id,video_url,sort_order) VALUES (?,?,?)');
+                foreach ($newProductVideos as $index => $videoPath) {
+                    $saveProductVideo->execute([$id, $videoPath, $currentVideoCount + $index]);
+                }
                 $pdo->commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
@@ -152,6 +182,7 @@ $categories = find_categories();
 $edit = null;
 $editVariants = [];
 $editImages = [];
+$editVideos = [];
 if (isset($_GET['edit'])) {
     $query = db()->prepare('SELECT * FROM products WHERE id=?');
     $query->execute([(int)$_GET['edit']]);
@@ -163,6 +194,9 @@ if (isset($_GET['edit'])) {
         $query = db()->prepare('SELECT id, image_url FROM product_images WHERE product_id=? ORDER BY sort_order, id');
         $query->execute([$edit['id']]);
         $editImages = $query->fetchAll();
+        $query = db()->prepare('SELECT id, video_url FROM product_videos WHERE product_id=? ORDER BY sort_order, id');
+        $query->execute([$edit['id']]);
+        $editVideos = $query->fetchAll();
     }
 }
 $products = db()->query('SELECT p.*, COALESCE((SELECT MIN(v.price) FROM product_variants v WHERE v.product_id=p.id), p.price) AS display_price, CASE WHEN EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id=p.id) THEN (SELECT COALESCE(SUM(v.stock),0) FROM product_variants v WHERE v.product_id=p.id) ELSE p.stock END AS display_stock, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC')->fetchAll();
@@ -186,6 +220,8 @@ admin_header('Products');
     <label>Main product image (JPG, PNG, WebP; up to 5 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><?php if (!empty($edit['image_url'])): ?><img class="admin-image-preview" src="<?= e(public_image_url($edit['image_url'])) ?>" alt="Current main product image"><?php endif; ?></label>
     <label class="wide">Additional gallery images (up to 12, 5 MB each)<input name="gallery[]" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
     <?php if ($editImages): ?><div class="wide gallery-admin-list"><strong>Current gallery</strong><div><?php foreach ($editImages as $galleryImage): ?><label class="gallery-admin-item"><img src="<?= e(public_image_url($galleryImage['image_url'])) ?>" alt=""><span><input type="checkbox" name="remove_gallery[]" value="<?= (int)$galleryImage['id'] ?>"> Remove</span></label><?php endforeach; ?></div></div><?php endif; ?>
+    <label class="wide">Product videos (MP4, WebM, MOV; up to 6, 50 MB each)<input name="videos[]" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg" multiple></label>
+    <?php if ($editVideos): ?><div class="wide gallery-admin-list"><strong>Current videos</strong><div><?php foreach ($editVideos as $productVideo): ?><label class="gallery-admin-item gallery-video-admin-item"><video src="<?= e(public_image_url($productVideo['video_url'])) ?>" muted controls playsinline preload="metadata"></video><span><input type="checkbox" name="remove_videos[]" value="<?= (int)$productVideo['id'] ?>"> Remove</span></label><?php endforeach; ?></div></div><?php endif; ?>
     <div class="wide variant-admin-section">
       <div class="panel-heading"><div><h3>Product options</h3><p>Set a separate price and stock for sizes, colours, or other choices.</p></div><button class="admin-button" type="button" id="add-variant">Add option</button></div>
       <div id="variant-rows">

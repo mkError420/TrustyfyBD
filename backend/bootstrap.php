@@ -44,6 +44,9 @@ function site_settings(): array
         'social_facebook' => '',
         'social_instagram' => '',
         'social_youtube' => '',
+        'contact_whatsapp' => '',
+        'contact_messenger' => '',
+        'contact_email' => '',
     ];
     $rows = db()->query('SELECT setting_key, setting_value FROM settings')->fetchAll();
     foreach ($rows as $row) {

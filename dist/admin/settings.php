@@ -21,6 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $socialValues[$key] = $url;
         }
 
+        $contactWhatsapp = trim((string)($_POST['contact_whatsapp'] ?? ''));
+        $contactMessenger = trim((string)($_POST['contact_messenger'] ?? ''));
+        $contactEmail = trim((string)($_POST['contact_email'] ?? ''));
+        if ($contactEmail !== '' && !filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Support email must be a valid email address.');
+        }
+
         $fields = [
             'brand_name' => required_string($_POST, 'brand_name', 100),
             'tagline' => required_string($_POST, 'tagline', 160),
@@ -29,6 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'delivery_dhaka' => (string)max(0, (int)($_POST['delivery_dhaka'] ?? 0)),
             'delivery_outside' => (string)max(0, (int)($_POST['delivery_outside'] ?? 0)),
             'site_logo_url' => $logoUrl,
+            'contact_whatsapp' => $contactWhatsapp,
+            'contact_messenger' => $contactMessenger,
+            'contact_email' => $contactEmail,
         ] + $socialValues;
 
         $statement = db()->prepare('INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
@@ -70,6 +80,10 @@ admin_header('Store settings');
     <label>Facebook URL<input name="social_facebook" type="url" maxlength="300" placeholder="https://facebook.com/yourpage" value="<?= e($settings['social_facebook']) ?>"></label>
     <label>Instagram URL<input name="social_instagram" type="url" maxlength="300" placeholder="https://instagram.com/yourhandle" value="<?= e($settings['social_instagram']) ?>"></label>
     <label class="wide">YouTube URL<input name="social_youtube" type="url" maxlength="300" placeholder="https://youtube.com/@yourchannel" value="<?= e($settings['social_youtube']) ?>"></label>
+
+    <label>WhatsApp (number or wa.me link)<input name="contact_whatsapp" maxlength="200" placeholder="017XXXXXXXX or https://wa.me/88017..." value="<?= e($settings['contact_whatsapp']) ?>"></label>
+    <label>Messenger (username or m.me link)<input name="contact_messenger" maxlength="200" placeholder="yourpage or https://m.me/yourpage" value="<?= e($settings['contact_messenger']) ?>"></label>
+    <label class="wide">Support email (floating mail icon)<input name="contact_email" type="email" maxlength="190" placeholder="support@trustifybd.com" value="<?= e($settings['contact_email']) ?>"></label>
 
     <label class="wide">Default SEO description<textarea name="seo_description" rows="3" maxlength="300" required><?= e($settings['seo_description']) ?></textarea></label>
     <div class="admin-form-actions"><button class="admin-button">Save settings</button></div>

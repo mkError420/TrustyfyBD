@@ -59,27 +59,50 @@ function find_products(array $filters = []): array
     return $products;
 }
 
+function ensure_product_videos_schema(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+    $pdo->exec("CREATE TABLE IF NOT EXISTS product_videos (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        product_id INT UNSIGNED NOT NULL,
+        video_url VARCHAR(500) NOT NULL,
+        sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_product_videos_product_sort (product_id, sort_order),
+        CONSTRAINT fk_product_videos_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+
 function find_product(string $slug): ?array
 {
-    $statement = db()->prepare('SELECT p.*, c.name AS category_name, c.slug AS category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug = ? AND p.is_active = 1 LIMIT 1');
+    $pdo = db();
+    ensure_product_videos_schema($pdo);
+    $statement = $pdo->prepare('SELECT p.*, c.name AS category_name, c.slug AS category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug = ? AND p.is_active = 1 LIMIT 1');
     $statement->execute([$slug]);
     $product = $statement->fetch();
     if (!$product) {
         return null;
     }
-    $variants = db()->prepare('SELECT id, name, price, stock FROM product_variants WHERE product_id=? ORDER BY sort_order, id');
+    $variants = $pdo->prepare('SELECT id, name, price, stock FROM product_variants WHERE product_id=? ORDER BY sort_order, id');
     $variants->execute([$product['id']]);
     $product['variants'] = $variants->fetchAll();
     if ($product['variants']) {
         $product['price'] = min(array_map(static fn($variant) => (float)$variant['price'], $product['variants']));
         $product['stock'] = array_sum(array_map(static fn($variant) => (int)$variant['stock'], $product['variants']));
     }
-    $images = db()->prepare('SELECT image_url FROM product_images WHERE product_id=? ORDER BY sort_order, id');
+    $images = $pdo->prepare('SELECT image_url FROM product_images WHERE product_id=? ORDER BY sort_order, id');
     $images->execute([$product['id']]);
     $product['gallery_images'] = array_merge(
         $product['image_url'] ? [$product['image_url']] : [],
         array_column($images->fetchAll(), 'image_url')
     );
+    $videos = $pdo->prepare('SELECT video_url FROM product_videos WHERE product_id=? ORDER BY sort_order, id');
+    $videos->execute([$product['id']]);
+    $product['gallery_videos'] = array_column($videos->fetchAll(), 'video_url');
     return $product;
 }
 

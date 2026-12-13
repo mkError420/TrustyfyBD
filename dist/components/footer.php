@@ -90,6 +90,51 @@
   </div>
   <button class="button button-primary cookie-accept" id="cookie-accept" type="button">Accept cookies</button>
 </aside>
+<?php
+$whatsappRaw = trim((string)($footerSettings['contact_whatsapp'] ?? ''));
+$messengerRaw = trim((string)($footerSettings['contact_messenger'] ?? ''));
+$emailRaw = trim((string)($footerSettings['contact_email'] ?? ''));
+$whatsappHref = '';
+if ($whatsappRaw !== '') {
+    if (preg_match('#^https?://#i', $whatsappRaw)) {
+        $whatsappHref = $whatsappRaw;
+    } else {
+        $digits = preg_replace('/\D+/', '', $whatsappRaw);
+        if ($digits !== '') {
+            if (strlen($digits) === 11 && str_starts_with($digits, '01')) {
+                $digits = '88' . $digits;
+            }
+            $whatsappHref = 'https://wa.me/' . $digits;
+        }
+    }
+}
+$messengerHref = '';
+if ($messengerRaw !== '') {
+    $messengerHref = preg_match('#^https?://#i', $messengerRaw)
+        ? $messengerRaw
+        : 'https://m.me/' . ltrim($messengerRaw, '@/');
+}
+$mailHref = $emailRaw !== '' ? 'mailto:' . $emailRaw : '';
+?>
+<?php if ($whatsappHref !== '' || $messengerHref !== '' || $mailHref !== ''): ?>
+  <aside class="floating-contact-dock" aria-label="Quick contact">
+    <?php if ($whatsappHref !== ''): ?>
+      <a class="dock-btn dock-whatsapp" href="<?= e($whatsappHref) ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.8-.7-3.2-1.4-5.2-4.6-5.4-4.8-.2-.2-1.3-1.7-1.3-3.3 0-1.6.8-2.3 1.1-2.7.3-.3.6-.4.9-.4h.6c.2 0 .5 0 .7.6.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1.2-.2.9-1.1 1.2-1.4.2-.3.5-.3.8-.2.3.1 2.1 1 2.5 1.2.3.2.6.3.7.4.1.2.1.8-.1 1.5Z"/></svg>
+      </a>
+    <?php endif; ?>
+    <?php if ($messengerHref !== ''): ?>
+      <a class="dock-btn dock-messenger" href="<?= e($messengerHref) ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat on Messenger" title="Messenger">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2C22 6.1 17.5 2 12 2Zm1 12.4-2.5-2.7-5 2.7 5.5-5.8 2.5 2.7 5-2.7-5.5 5.8Z"/></svg>
+      </a>
+    <?php endif; ?>
+    <?php if ($mailHref !== ''): ?>
+      <a class="dock-btn dock-mail" href="<?= e($mailHref) ?>" aria-label="Send email" title="Email us">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
+    <?php endif; ?>
+  </aside>
+<?php endif; ?>
 <script>window.TRUSTIFY = { productsApi: <?= json_encode(app_url('backend/api/products.php')) ?>, ordersApi: <?= json_encode(app_url('backend/api/orders.php')) ?>, couponsApi: <?= json_encode(app_url('backend/api/coupons.php')) ?>, contactApi: <?= json_encode(app_url('backend/api/contact.php')) ?>, trackApi: <?= json_encode(app_url('backend/api/track.php')) ?>, csrf: <?= json_encode(csrf_token()) ?>, delivery: { inside_dhaka: <?= (int)$settings['delivery_dhaka'] ?>, outside_dhaka: <?= (int)$settings['delivery_outside'] ?> } };</script>
 <script src="<?= e(asset_url('js/api.js')) ?>" defer></script>
 <script src="<?= e(asset_url('js/cart.js')) ?>" defer></script>

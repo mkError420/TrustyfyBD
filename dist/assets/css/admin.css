@@ -1082,3 +1082,14 @@
 .coupon-product-item {
   font-size: 12px;
 }
+
+.gallery-video-admin-item {
+  width: 150px;
+}
+.gallery-video-admin-item video {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #000;
+}

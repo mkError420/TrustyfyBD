@@ -28,15 +28,35 @@
       });
     }
     document.addEventListener('click', function (event) {
-      const thumbnail = event.target.closest('[data-gallery-image]');
+      const imageThumb = event.target.closest('[data-gallery-image]');
+      const videoThumb = event.target.closest('[data-gallery-video]');
+      const thumbnail = imageThumb || videoThumb;
       if (!thumbnail) return;
       const mainImage = document.querySelector('#product-gallery-main');
-      if (mainImage) mainImage.src = thumbnail.dataset.galleryImage;
-      if (imageStage && zoomButton) {
-        imageStage.classList.remove('is-zoomed');
-        imageStage.style.setProperty('--zoom-origin', 'center');
-        zoomButton.setAttribute('aria-pressed', 'false');
-        zoomButton.setAttribute('aria-label', 'Zoom product image');
+      const mainVideo = document.querySelector('#product-gallery-video');
+      if (imageThumb) {
+        if (mainVideo) {
+          mainVideo.pause();
+          mainVideo.hidden = true;
+        }
+        if (zoomButton) zoomButton.hidden = false;
+        if (mainImage) mainImage.src = imageThumb.dataset.galleryImage;
+        if (imageStage && zoomButton) {
+          imageStage.classList.remove('is-zoomed');
+          imageStage.style.setProperty('--zoom-origin', 'center');
+          zoomButton.setAttribute('aria-pressed', 'false');
+          zoomButton.setAttribute('aria-label', 'Zoom product image');
+        }
+      } else if (videoThumb && mainVideo) {
+        if (imageStage && zoomButton) {
+          imageStage.classList.remove('is-zoomed');
+          zoomButton.hidden = true;
+        }
+        mainVideo.hidden = false;
+        if (mainVideo.getAttribute('src') !== videoThumb.dataset.galleryVideo) {
+          mainVideo.src = videoThumb.dataset.galleryVideo;
+        }
+        mainVideo.play().catch(function () {});
       }
       document.querySelectorAll('.product-thumbnail').forEach((button) => {
         const selected = button === thumbnail;
