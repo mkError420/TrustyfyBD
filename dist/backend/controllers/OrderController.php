@@ -1,14 +1,8 @@
 <?php
 declare(strict_types=1);
 
-function place_order(array $data): array
+function place_order(array $data, int $customerId): array
 {
-    $name = required_string($data, 'customer_name', 120);
-    $phone = preg_replace('/[\s-]/', '', required_string($data, 'phone', 24));
-    if (!valid_phone($phone)) {
-        throw new InvalidArgumentException('Enter a valid Bangladesh mobile number.');
-    }
-    $address = required_string($data, 'address', 500);
     $zone = (string)($data['delivery_zone'] ?? '');
     if (!in_array($zone, ['inside_dhaka', 'outside_dhaka'], true)) {
         throw new InvalidArgumentException('Choose a valid delivery area.');
@@ -21,6 +15,19 @@ function place_order(array $data): array
     $pdo = db();
     $pdo->beginTransaction();
     try {
+        $customerQuery = $pdo->prepare('SELECT id, name, phone, address FROM customers WHERE id=? FOR UPDATE');
+        $customerQuery->execute([$customerId]);
+        $customer = $customerQuery->fetch();
+        if (!$customer || !customer_profile_complete($customer)) {
+            throw new InvalidArgumentException('Complete your account name, phone number, and delivery address before ordering.');
+        }
+        $name = (string)$customer['name'];
+        $phone = preg_replace('/[\s-]/', '', (string)$customer['phone']);
+        $address = (string)$customer['address'];
+        if (!valid_phone($phone)) {
+            throw new InvalidArgumentException('Update your account with a valid Bangladesh mobile number before ordering.');
+        }
+
         $quantities = [];
         foreach ($items as $item) {
             if (!is_array($item)) {
@@ -81,8 +88,8 @@ function place_order(array $data): array
         $settings = site_settings();
         $delivery = (float)($zone === 'inside_dhaka' ? $settings['delivery_dhaka'] : $settings['delivery_outside']);
         $code = 'TB' . date('ymd') . strtoupper(bin2hex(random_bytes(3)));
-        $insert = $pdo->prepare('INSERT INTO orders (order_code, customer_name, phone, address, delivery_zone, subtotal, delivery_fee, total, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $insert->execute([$code, $name, $phone, $address, $zone, $subtotal, $delivery, $subtotal + $delivery, 'COD']);
+        $insert = $pdo->prepare('INSERT INTO orders (order_code, customer_id, customer_name, phone, address, delivery_zone, subtotal, delivery_fee, total, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $insert->execute([$code, $customerId, $name, $phone, $address, $zone, $subtotal, $delivery, $subtotal + $delivery, 'COD']);
         $orderId = (int)$pdo->lastInsertId();
         $line = $pdo->prepare('INSERT INTO order_items (order_id, product_id, variant_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?, ?)');
         $stock = $pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');

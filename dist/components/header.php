@@ -49,6 +49,7 @@ $navCategories = array_slice(find_categories(), 0, 5);
     </form>
     <div class="header-actions">
       <a class="header-link-pill" href="<?= e(app_url('track-order.php')) ?>">Track order</a>
+      <a class="header-link-pill" href="<?= e(app_url('account.php')) ?>"><?= empty($_SESSION['customer_id']) ? 'Sign in' : 'My account' ?></a>
       <a class="cart-link" href="<?= e(app_url('cart.php')) ?>">Cart <span class="cart-count" data-cart-count>0</span></a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
@@ -62,6 +63,7 @@ $navCategories = array_slice(find_categories(), 0, 5);
       <?php endforeach; ?>
       <a class="<?= $currentScript === 'about.php' ? 'is-active' : '' ?>" href="<?= e(app_url('about.php')) ?>">About</a>
       <a class="<?= $currentScript === 'contact.php' ? 'is-active' : '' ?>" href="<?= e(app_url('contact.php')) ?>">Contact</a>
+      <a class="<?= $currentScript === 'account.php' ? 'is-active' : '' ?>" href="<?= e(app_url('account.php')) ?>">Account</a>
       <a class="nav-mobile-only" href="<?= e(app_url('track-order.php')) ?>">Track order</a>
     </div>
   </nav>

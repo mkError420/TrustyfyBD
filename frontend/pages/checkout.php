@@ -1,5 +1,14 @@
 <?php
 require_once __DIR__ . '/_init.php';
+$customer = current_customer();
+if (!$customer) {
+    header('Location: ' . app_url('account.php?next=checkout'));
+    exit;
+}
+if (!customer_profile_complete($customer)) {
+    header('Location: ' . app_url('account.php?next=checkout&complete=1'));
+    exit;
+}
 $pageTitle = 'Secure checkout';
 require dirname(__DIR__) . '/components/header.php';
 ?>
@@ -14,11 +23,14 @@ require dirname(__DIR__) . '/components/header.php';
 <section class="section container checkout-layout">
   <form id="checkout-form" class="form-card">
     <h2>Delivery details</h2>
+    <div class="checkout-customer">
+      <strong><?= e($customer['name']) ?></strong>
+      <span><?= e($customer['phone']) ?></span>
+      <span><?= e($customer['address']) ?></span>
+      <a class="text-link" href="<?= e(app_url('account.php?next=checkout')) ?>">Update account details</a>
+    </div>
     <div class="form-grid">
-      <label class="form-field form-full">Full name<input name="customer_name" autocomplete="name" required maxlength="120" placeholder="Enter your full name"></label>
-      <label class="form-field">Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required></label>
       <label class="form-field">Delivery area<select name="delivery_zone" id="delivery-zone"><option value="inside_dhaka">Inside Dhaka</option><option value="outside_dhaka">Outside Dhaka</option></select></label>
-      <label class="form-field form-full">Full delivery address<textarea name="address" autocomplete="street-address" rows="3" required maxlength="500" placeholder="House, road, area, and landmark"></textarea></label>
     </div>
     <div class="payment-choice">
       <span class="payment-icon">৳</span>

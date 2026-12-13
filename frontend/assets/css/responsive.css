@@ -289,6 +289,10 @@
   .checkout-layout {
     grid-template-columns: 1fr;
   }
+  .account-auth-layout,
+  .account-dashboard {
+    grid-template-columns: 1fr;
+  }
   .cart-summary {
     position: static;
     order: 2;

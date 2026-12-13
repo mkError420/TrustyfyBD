@@ -4,4 +4,7 @@ return [
     'name' => 'your_cpanel_prefix_trustifybd',
     'user' => 'your_cpanel_prefix_user',
     'password' => 'replace-with-a-strong-database-password',
+    'google_client_id' => '',
+    'google_client_secret' => '',
+    'google_redirect_uri' => '',
 ];
