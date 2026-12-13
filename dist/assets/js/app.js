@@ -48,11 +48,16 @@
       const output = document.querySelector('#track-result');
       const data = new FormData(track);
       output.textContent = 'Looking up your order…';
+      output.className = 'track-result is-loading';
       try {
         const url = window.TRUSTIFY.trackApi + '?' + new URLSearchParams(data).toString();
         const result = await TrustifyApi.get(url);
         output.innerHTML = '<div class="order-status"><span>Order ' + escapeHtml(result.order.order_code) + '</span><strong>' + escapeHtml(result.order.status) + '</strong><small>Placed ' + escapeHtml(result.order.created_at) + ' · ৳' + Number(result.order.total).toLocaleString() + '</small></div>';
-      } catch (error) { output.textContent = error.message; }
+        output.className = 'track-result is-success';
+      } catch (error) {
+        output.textContent = error.message;
+        output.className = 'track-result is-error';
+      }
     });
   });
   function escapeHtml(value) {

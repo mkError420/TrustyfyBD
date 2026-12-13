@@ -49,18 +49,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $customer = current_customer();
 }
 
+$profileComplete = $customer ? customer_profile_complete($customer) : false;
+$orders = $customer ? customer_orders((int)$customer['id']) : [];
+$openOrders = count(array_filter($orders, static fn(array $order): bool => in_array($order['status'], ['Pending', 'Confirmed', 'Shipped'], true)));
 $pageTitle = $customer ? 'My account' : 'Sign in or create an account';
 require dirname(__DIR__) . '/components/header.php';
 ?>
+<?php if ($customer): ?>
+<section class="account-hero">
+  <div class="container account-hero-inner">
+    <div>
+      <div class="breadcrumbs"><a href="<?= e(app_url('index.php')) ?>">Home</a> / <span>Customer account</span></div>
+      <span class="eyebrow">CUSTOMER DASHBOARD</span>
+      <h1>Welcome back, <?= e($customer['name']) ?></h1>
+      <p>Review your orders and keep your delivery details up to date.</p>
+    </div>
+    <a class="button button-outline" href="<?= e(app_url('shop.php')) ?>">Continue shopping <span>→</span></a>
+  </div>
+</section>
+<?php else: ?>
 <section class="page-hero">
   <div class="container">
     <div class="breadcrumbs"><a href="<?= e(app_url('index.php')) ?>">Home</a> / <span>Customer account</span></div>
     <span class="eyebrow">Your TrustifyBD account</span>
-    <h1><?= $customer ? 'Welcome, ' . e($customer['name']) : 'Your account, your orders.' ?></h1>
+    <h1>Your account, your orders.</h1>
     <p>Manage your delivery details and keep track of your orders in one place.</p>
   </div>
 </section>
-<section class="section container account-section">
+<?php endif; ?>
+<section class="section container account-section<?= $customer ? ' account-section-dashboard' : '' ?>">
   <?php if ($notice !== ''): ?><div class="form-message"><?= e($notice) ?></div><?php endif; ?>
   <?php if ($error !== ''): ?><div class="form-message error-message"><?= e($error) ?></div><?php endif; ?>
   <?php if ($next === 'checkout' && !empty($_GET['complete']) && (!$customer || !customer_profile_complete($customer))): ?>
@@ -69,48 +86,68 @@ require dirname(__DIR__) . '/components/header.php';
 
   <?php if ($customer): ?>
     <div class="account-dashboard">
-      <section class="form-card account-panel">
-        <div class="account-panel-heading">
-          <div><span class="eyebrow">Profile</span><h2>Delivery details</h2></div>
-          <form method="post">
+      <div class="account-main">
+        <div class="account-stats">
+          <article class="account-stat"><span>Orders placed</span><strong><?= count($orders) ?></strong><small>All your recent purchases</small></article>
+          <article class="account-stat"><span>In progress</span><strong><?= $openOrders ?></strong><small>Pending, confirmed or shipping</small></article>
+          <article class="account-stat"><span>Delivery profile</span><strong><?= $profileComplete ? 'Ready' : 'Needs details' ?></strong><small><?= $profileComplete ? 'Saved for checkout' : 'Add a phone and address' ?></small></article>
+        </div>
+        <section class="account-orders">
+          <div class="account-orders-heading">
+            <div><span class="eyebrow">PURCHASES</span><h2>Order history</h2></div>
+            <a class="text-link" href="<?= e(app_url('shop.php')) ?>">Browse the shop →</a>
+          </div>
+          <?php if (!$orders): ?>
+            <div class="empty-state account-empty"><span>◈</span><h3>Your first order starts here</h3><p>Your purchases and delivery updates will appear here.</p><a class="button button-primary" href="<?= e(app_url('shop.php')) ?>">Explore the shop</a></div>
+          <?php else: ?>
+            <?php foreach ($orders as $order): ?>
+              <article class="account-order">
+                <div class="account-order-heading">
+                  <div><span class="account-order-date"><?= e(date('M j, Y', strtotime((string)$order['created_at']))) ?></span><h3>Order <?= e($order['order_code']) ?></h3></div>
+                  <span class="account-order-status"><?= e($order['status']) ?></span>
+                </div>
+                <ul class="account-order-items">
+                  <?php foreach ($order['items'] as $item): ?>
+                    <li><span><?= e($item['product_name']) ?> <small>× <?= (int)$item['quantity'] ?></small></span><strong>৳<?= number_format((float)$item['unit_price'] * (int)$item['quantity']) ?></strong></li>
+                  <?php endforeach; ?>
+                </ul>
+                <div class="account-order-total"><span>Order total</span><strong>৳<?= number_format((float)$order['total']) ?></strong></div>
+              </article>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </section>
+      </div>
+      <aside class="account-sidebar">
+        <section class="account-profile-card">
+          <div class="account-profile-identity">
+            <span class="account-avatar" aria-hidden="true">T</span>
+            <div><strong><?= e($customer['name']) ?></strong><small>Customer account</small></div>
+          </div>
+          <p class="account-email"><?= e($customer['email']) ?></p>
+          <span class="account-profile-state<?= $profileComplete ? ' is-ready' : '' ?>"><?= $profileComplete ? 'Delivery profile ready' : 'Complete your delivery profile' ?></span>
+          <dl class="account-contact-details">
+            <div><dt>Mobile</dt><dd><?= e($customer['phone'] ?? 'Add your phone number') ?></dd></div>
+            <div><dt>Address</dt><dd><?= e($customer['address'] ?? 'Add your delivery address') ?></dd></div>
+          </dl>
+          <details class="account-edit"<?= $profileComplete ? '' : ' open' ?>>
+            <summary><?= $profileComplete ? 'Edit delivery details' : 'Add delivery details' ?></summary>
+            <form class="account-profile-form" method="post">
+              <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
+              <input type="hidden" name="action" value="update-profile">
+              <input type="hidden" name="next" value="<?= e($next) ?>">
+              <label class="form-field">Full name<input name="name" autocomplete="name" required maxlength="120" value="<?= e($customer['name']) ?>"></label>
+              <label class="form-field">Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required maxlength="24" value="<?= e($customer['phone'] ?? '') ?>"></label>
+              <label class="form-field">Delivery address<textarea name="address" autocomplete="street-address" rows="3" required maxlength="500"><?= e($customer['address'] ?? '') ?></textarea></label>
+              <button class="button button-primary button-wide" type="submit">Save details</button>
+            </form>
+          </details>
+          <form class="account-signout" method="post">
             <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="logout">
-            <button class="button button-outline" type="submit">Sign out</button>
+            <button class="button button-outline button-wide" type="submit">Sign out</button>
           </form>
-        </div>
-        <p class="account-email"><strong>Email</strong><span><?= e($customer['email']) ?></span></p>
-        <form class="account-profile-form" method="post">
-          <input type="hidden" name="_token" value="<?= e(csrf_token()) ?>">
-          <input type="hidden" name="action" value="update-profile">
-          <input type="hidden" name="next" value="<?= e($next) ?>">
-          <label class="form-field">Full name<input name="name" autocomplete="name" required maxlength="120" value="<?= e($customer['name']) ?>"></label>
-          <label class="form-field">Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required maxlength="24" value="<?= e($customer['phone'] ?? '') ?>"></label>
-          <label class="form-field">Delivery address<textarea name="address" autocomplete="street-address" rows="3" required maxlength="500"><?= e($customer['address'] ?? '') ?></textarea></label>
-          <button class="button button-primary" type="submit">Save details</button>
-        </form>
-      </section>
-      <section class="account-orders">
-        <div class="account-panel-heading"><div><span class="eyebrow">Order history</span><h2>Your orders</h2></div></div>
-        <?php $orders = customer_orders((int)$customer['id']); ?>
-        <?php if (!$orders): ?>
-          <div class="empty-state"><p>You have not placed an order yet.</p><a class="button button-primary" href="<?= e(app_url('shop.php')) ?>">Explore the shop</a></div>
-        <?php else: ?>
-          <?php foreach ($orders as $order): ?>
-            <article class="account-order">
-              <div class="account-order-heading">
-                <strong><?= e($order['order_code']) ?></strong>
-                <span class="account-order-status"><?= e($order['status']) ?></span>
-              </div>
-              <p><?= e(date('M j, Y', strtotime((string)$order['created_at']))) ?> · Total <strong>৳<?= number_format((float)$order['total']) ?></strong></p>
-              <ul>
-                <?php foreach ($order['items'] as $item): ?>
-                  <li><?= e($item['product_name']) ?> × <?= (int)$item['quantity'] ?></li>
-                <?php endforeach; ?>
-              </ul>
-            </article>
-          <?php endforeach; ?>
-        <?php endif; ?>
-      </section>
+        </section>
+      </aside>
     </div>
   <?php else: ?>
     <div class="account-auth-layout">

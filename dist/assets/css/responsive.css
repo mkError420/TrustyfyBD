@@ -31,6 +31,13 @@
   .shop-layout {
     grid-template-columns: 1fr;
   }
+  .tracking-layout {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+  }
+  .tracking-copy {
+    max-width: none;
+  }
   .shop-sidebar {
     position: fixed;
     top: 0;
@@ -268,6 +275,55 @@
   .page-hero h1 {
     font-size: 32px;
   }
+  .tracking-section {
+    padding-block: 42px 56px;
+  }
+  .tracking-copy h2 {
+    font-size: 34px;
+  }
+  .tracking-form {
+    padding: 22px;
+  }
+  .account-hero-inner {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .account-hero h1 {
+    font-size: 34px;
+  }
+  .account-hero .button {
+    width: 100%;
+  }
+  .account-stats {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-bottom: 26px;
+  }
+  .account-stat {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 12px;
+    padding: 14px 16px;
+  }
+  .account-stat > strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    text-align: right;
+  }
+  .account-stat > small {
+    grid-column: 1;
+  }
+  .account-orders-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .account-order {
+    padding: 16px;
+  }
+  .account-order-heading {
+    align-items: start;
+  }
   .shop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -292,6 +348,9 @@
   .account-auth-layout,
   .account-dashboard {
     grid-template-columns: 1fr;
+  }
+  .account-sidebar {
+    position: static;
   }
   .cart-summary {
     position: static;

@@ -52,11 +52,13 @@ require dirname(__DIR__) . '/components/header.php';
 <div id="order-success" class="success-overlay" hidden>
   <div class="success-card">
     <span class="success-icon">✓</span>
-    <span class="eyebrow">Order received</span>
-    <h2>Thank you for choosing us.</h2>
+    <span class="eyebrow">Thank you for choosing us</span>
+    <h2>Order placed successfully!</h2>
     <p>Your order code is <strong id="success-code"></strong>. Keep it handy to track your parcel.</p>
-    <a class="button button-primary button-wide" href="<?= e(app_url('track-order.php')) ?>">Track my order</a>
-    <a class="text-link" href="<?= e(app_url('index.php')) ?>">Back to home</a>
+    <div class="success-actions">
+      <a class="button button-outline" href="<?= e(app_url('shop.php')) ?>">Shop</a>
+      <a class="button button-primary" href="<?= e(app_url('account.php')) ?>">View order</a>
+    </div>
   </div>
 </div>
 <?php require dirname(__DIR__) . '/components/footer.php'; ?>

@@ -63,7 +63,6 @@ $navCategories = array_slice(find_categories(), 0, 5);
       <?php endforeach; ?>
       <a class="<?= $currentScript === 'about.php' ? 'is-active' : '' ?>" href="<?= e(app_url('about.php')) ?>">About</a>
       <a class="<?= $currentScript === 'contact.php' ? 'is-active' : '' ?>" href="<?= e(app_url('contact.php')) ?>">Contact</a>
-      <a class="<?= $currentScript === 'account.php' ? 'is-active' : '' ?>" href="<?= e(app_url('account.php')) ?>">Account</a>
       <a class="nav-mobile-only" href="<?= e(app_url('track-order.php')) ?>">Track order</a>
     </div>
   </nav>
