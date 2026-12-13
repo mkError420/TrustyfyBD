@@ -1825,9 +1825,9 @@ body.nav-drawer-locked {
 
 /* Dynamic Site Logo & Footer Social Icons */
 .brand-logo-full {
-  height: 48px;
+  height: 62px;
   width: auto;
-  max-width: 220px;
+  max-width: 260px;
   object-fit: contain;
   display: block;
 }
@@ -1862,8 +1862,8 @@ body.nav-drawer-locked {
 }
 @media (max-width: 680px) {
   .brand-logo-full {
-    height: 38px;
-    max-width: 165px;
+    height: 46px;
+    max-width: 190px;
   }
   .brand-logo {
     width: 36px;
