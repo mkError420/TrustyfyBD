@@ -46,6 +46,7 @@ function admin_header(string $title): void
         <a class="<?= $currentScript === 'categories.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/categories.php')) ?>">▤ Collections</a>
         <a class="<?= $currentScript === 'reviews.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/reviews.php')) ?>">★ Reviews</a>
         <a class="<?= $currentScript === 'orders.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/orders.php')) ?>">↗ Orders</a>
+        <a class="<?= $currentScript === 'about.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/about.php')) ?>">ℹ About Page</a>
         <a class="<?= $currentScript === 'settings.php' ? 'is-active' : '' ?>" href="<?= e(app_url('admin/settings.php')) ?>">⚙ Settings</a>
       </nav>
       <div class="admin-sidebar-foot">
@@ -72,6 +73,30 @@ function admin_footer(): void
     if ($isLoggedIn): ?>
     </main>
   </div>
+  <script>
+  (function () {
+    var nameInput = document.querySelector('.admin-form input[name="name"]');
+    var slugInput = document.querySelector('.admin-form input[name="slug"]');
+    if (!nameInput || !slugInput) return;
+
+    function toSlug(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    var isManual = slugInput.value.trim() !== '' && slugInput.value.trim() !== toSlug(nameInput.value);
+
+    nameInput.addEventListener('input', function () {
+      if (!isManual) {
+        slugInput.value = toSlug(nameInput.value);
+      }
+    });
+
+    slugInput.addEventListener('input', function () {
+      var current = slugInput.value.trim();
+      isManual = current !== '' && current !== toSlug(nameInput.value);
+    });
+  })();
+  </script>
 <?php else: ?>
   </main>
 <?php endif; ?>

@@ -525,6 +525,15 @@
   border-bottom: 1px solid var(--border);
 }
 
+.faq-admin-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
 .variant-remove {
   min-height: 40px;
   padding: 0 10px;
@@ -999,6 +1008,9 @@
   .variant-admin-row,
   .order-item-row {
     grid-template-columns: 1fr 1fr;
+  }
+  .faq-admin-row {
+    grid-template-columns: 1fr;
   }
   .order-customer {
     grid-template-columns: 1fr;

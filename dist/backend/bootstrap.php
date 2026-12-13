@@ -46,3 +46,45 @@ function site_settings(): array
     }
     return $settings;
 }
+
+function about_page_defaults(): array
+{
+    return [
+        'about_eyebrow' => 'A little about us',
+        'about_hero_title' => "Useful things.\nThoughtfully found.",
+        'about_hero_subtitle' => 'We believe the best finds are the ones that make everyday life feel sharper, simpler, and more reliable.',
+        'about_story_eyebrow' => 'Our promise',
+        'about_story_title' => 'Good value should feel effortless.',
+        'about_story_body' => "TrustifyBD brings together clever gadgets, everyday accessories, and lifestyle essentials chosen with care. We keep the experience simple: clear prices, responsive service, and Cash on Delivery for customers across Bangladesh.\n\nEvery order is handled by real people who inspect and pack your items before dispatch. We’re growing one thoughtful pick and one happy customer at a time.",
+        'about_cta_label' => 'Explore our finds →',
+        'about_cta_url' => 'shop.php',
+        'about_image_url' => '',
+        'about_show_stats' => '1',
+        'about_pillar_1_title' => 'Considered picks',
+        'about_pillar_1_text' => 'Useful, versatile finds curated for everyday durability and value.',
+        'about_pillar_2_title' => 'Clear and simple',
+        'about_pillar_2_text' => 'Upfront pricing, transparent delivery fees, and straightforward COD checkout.',
+        'about_pillar_3_title' => 'Here to help',
+        'about_pillar_3_text' => 'Friendly local support from order placement to doorstep delivery.',
+        'about_faqs' => json_encode([
+            ['q' => 'How does Cash on Delivery work?', 'a' => 'Place your order online in seconds and pay in cash when your parcel arrives at your doorstep anywhere in Bangladesh.'],
+            ['q' => 'How long does delivery take?', 'a' => 'Orders inside Dhaka typically arrive within 1–2 business days, and outside Dhaka within 2–4 business days.'],
+            ['q' => 'Can I track my order after placing it?', 'a' => 'Yes. Use the Track Order page with your order code and phone number to check live fulfillment status anytime.'],
+        ], JSON_UNESCAPED_UNICODE),
+        'about_support_title' => 'Need help or want to check an order?',
+        'about_support_text' => 'Browse our latest arrivals, track an active shipment, or reach out to our team directly.',
+    ];
+}
+
+function about_page_data(): array
+{
+    $defaults = about_page_defaults();
+    $settings = site_settings();
+    $data = [];
+    foreach ($defaults as $key => $fallback) {
+        $data[$key] = isset($settings[$key]) && $settings[$key] !== '' ? (string)$settings[$key] : (string)$fallback;
+    }
+    $decodedFaqs = json_decode($data['about_faqs'], true);
+    $data['faqs'] = is_array($decodedFaqs) ? array_values(array_filter($decodedFaqs, static fn($row) => is_array($row) && trim((string)($row['q'] ?? '')) !== '' && trim((string)($row['a'] ?? '')) !== '')) : [];
+    return $data;
+}
