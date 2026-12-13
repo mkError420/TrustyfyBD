@@ -143,6 +143,25 @@ echo json_ld(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '
         <span class="save-badge">Save ৳<?= number_format($savings) ?></span>
       <?php endif; ?>
     </div>
+    <?php $productCoupons = active_coupons_for_product((int)$product['id']); ?>
+    <?php if ($productCoupons): ?>
+      <div class="product-coupons-box" aria-label="Available coupons">
+        <span class="product-coupons-heading">Available coupon<?= count($productCoupons) > 1 ? 's' : '' ?></span>
+        <?php foreach ($productCoupons as $coupon): ?>
+          <div class="product-coupon-pill">
+            <div class="product-coupon-info">
+              <strong><?= e($coupon['code']) ?></strong>
+              <span><?= e(format_coupon_badge_label($coupon)) ?></span>
+              <small>
+                <?= e(format_coupon_expiry($coupon['expires_at'])) ?>
+                <?php if ((float)$coupon['min_order_amount'] > 0): ?> · Min ৳<?= number_format((float)$coupon['min_order_amount']) ?><?php endif; ?>
+              </small>
+            </div>
+            <button type="button" class="button button-outline product-coupon-copy" data-copy-coupon="<?= e($coupon['code']) ?>">Copy code</button>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
     <?php if ($variants): ?>
       <fieldset class="variant-picker">
         <legend>Choose an option</legend>

@@ -529,3 +529,19 @@
     });
   });
 })();
+
+(function () {
+  document.addEventListener('click', function (event) {
+    var btn = event.target.closest('[data-copy-coupon]');
+    if (!btn) return;
+    var code = btn.dataset.copyCoupon || '';
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        var orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        window.setTimeout(function () { btn.textContent = orig; }, 1600);
+      });
+    }
+  });
+})();

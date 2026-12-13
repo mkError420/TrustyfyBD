@@ -1774,23 +1774,37 @@ body.nav-drawer-locked {
 }
 
 /* Checkout Coupon Field */
+.coupon-field {
+  grid-column: 1 / -1;
+}
 .coupon-field label {
   display: block;
   margin-bottom: 6px;
 }
 .coupon-row {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
 }
+.coupon-row [hidden] {
+  display: none;
+}
 .coupon-row input {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 14px;
   text-transform: uppercase;
 }
 .coupon-row .button {
-  min-height: 42px;
-  padding-inline: 16px;
+  min-height: 46px;
+  padding-inline: 20px;
   white-space: nowrap;
 }
 .coupon-message {
@@ -1844,4 +1858,80 @@ body.nav-drawer-locked {
     width: 36px;
     height: 36px;
   }
+}
+
+/* Product Coupon Display */
+.product-card-coupon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 6px 9px;
+  margin-bottom: 10px;
+  border: 1px dashed var(--gold-bright);
+  border-radius: 3px;
+  background: rgba(168, 92, 58, 0.06);
+  font-size: 11px;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+.product-card-coupon small {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 10.5px;
+}
+.product-coupons-box {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 14px;
+  border: 1px dashed var(--gold-bright);
+  border-radius: 3px;
+  background: rgba(168, 92, 58, 0.05);
+}
+.product-coupons-heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+.product-coupon-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.product-coupon-pill:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+.product-coupon-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.product-coupon-info strong {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--text-strong);
+}
+.product-coupon-info span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+.product-coupon-info small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.product-coupon-copy {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 11.5px;
 }

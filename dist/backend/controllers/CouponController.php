@@ -120,3 +120,61 @@ function evaluate_coupon_for_items(PDO $pdo, string $rawCode, array $items, bool
         'eligible_subtotal' => $eligibleSubtotal,
     ];
 }
+
+function active_coupons_for_product(int $productId): array
+{
+    static $cache = null;
+    if ($cache === null) {
+        $pdo = db();
+        ensure_coupon_schema($pdo);
+        $rows = $pdo->query(
+            'SELECT c.id, c.code, c.discount_type, c.discount_value, c.min_order_amount, c.max_discount, c.expires_at, c.applies_to_all, cp.product_id
+             FROM coupons c
+             LEFT JOIN coupon_products cp ON cp.coupon_id = c.id
+             WHERE c.is_active = 1
+               AND (c.expires_at IS NULL OR c.expires_at >= NOW())
+               AND (c.usage_limit IS NULL OR c.used_count < c.usage_limit)
+             ORDER BY c.discount_value DESC, c.id DESC'
+        )->fetchAll();
+
+        $global = [];
+        $byProduct = [];
+        foreach ($rows as $row) {
+            $coupon = [
+                'id' => (int)$row['id'],
+                'code' => (string)$row['code'],
+                'discount_type' => (string)$row['discount_type'],
+                'discount_value' => (float)$row['discount_value'],
+                'min_order_amount' => (float)$row['min_order_amount'],
+                'max_discount' => $row['max_discount'] !== null ? (float)$row['max_discount'] : null,
+                'expires_at' => $row['expires_at'] !== null ? (string)$row['expires_at'] : null,
+            ];
+            if ((int)$row['applies_to_all']) {
+                $global[$coupon['id']] = $coupon;
+            } elseif ($row['product_id'] !== null) {
+                $byProduct[(int)$row['product_id']][$coupon['id']] = $coupon;
+            }
+        }
+        $cache = ['global' => $global, 'by_product' => $byProduct];
+    }
+
+    $merged = $cache['global'] + ($cache['by_product'][$productId] ?? []);
+    return array_values($merged);
+}
+
+function format_coupon_badge_label(array $coupon): string
+{
+    if ($coupon['discount_type'] === 'percent') {
+        return rtrim(rtrim(number_format((float)$coupon['discount_value'], 2), '0'), '.') . '% OFF';
+    }
+    return '৳' . number_format((float)$coupon['discount_value']) . ' OFF';
+}
+
+function format_coupon_expiry(?string $expiresAt): string
+{
+    if ($expiresAt === null || $expiresAt === '') {
+        return 'Limited time offer';
+    }
+    $ts = strtotime($expiresAt);
+    return $ts ? 'Expires ' . date('M j, Y', $ts) : 'Limited time offer';
+}

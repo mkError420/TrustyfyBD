@@ -6,6 +6,8 @@ $compareAt = !empty($cardProduct['compare_at_price']) ? (float)$cardProduct['com
 $discountPercent = ($compareAt > $price && $compareAt > 0) ? (int)round((($compareAt - $price) / $compareAt) * 100) : 0;
 $stock = (int)($cardProduct['stock'] ?? 0);
 $hasVariants = !empty($cardProduct['has_variants']);
+$cardCoupons = !empty($cardProduct['id']) ? active_coupons_for_product((int)$cardProduct['id']) : [];
+$cardCoupon = $cardCoupons[0] ?? null;
 ?>
 <article class="product-card">
   <a class="product-image" href="<?= e($productHref) ?>">
@@ -34,6 +36,14 @@ $hasVariants = !empty($cardProduct['has_variants']);
         <del>৳<?= number_format($compareAt) ?></del>
       <?php endif; ?>
     </div>
+    <?php if ($cardCoupon): ?>
+      <div class="product-card-coupon">
+        <span>🎟 <?= e($cardCoupon['code']) ?> · <?= e(format_coupon_badge_label($cardCoupon)) ?></span>
+        <?php if ($cardCoupon['expires_at']): ?>
+          <small><?= e(format_coupon_expiry($cardCoupon['expires_at'])) ?></small>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
     <?php if ($hasVariants): ?>
       <a class="button button-outline" href="<?= e($productHref) ?>">Choose options</a>
     <?php else: ?>
