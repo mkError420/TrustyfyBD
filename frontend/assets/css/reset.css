@@ -13,7 +13,7 @@ body {
   margin: 0;
   color: var(--text);
   background: var(--bg);
-  font-family: var(--font);
+  font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -59,8 +59,28 @@ h2,
 h3,
 h4 {
   color: var(--text-strong);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.product-description,
+.about-grid p,
+.contact-layout p {
+  font-family: var(--font-body);
+}
+
+.announcement {
+  font-family: var(--font-friendly);
+}
+
+button,
+.button,
+.card-badges,
+.sale-tag,
+.save-badge,
+.filter-badge {
+  font-family: var(--font-compact);
 }
 
 ::selection {
